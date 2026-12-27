@@ -2,17 +2,16 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var preferences: Preferences
-    @ObservedObject var updater: YtDlpUpdater
+    @ObservedObject var updater: Updater
     @StateObject private var login = LoginItem()
 
     var body: some View {
         Form {
             downloads
             general
-            downloadTool
         }
         .formStyle(.grouped)
-        .frame(width: 400, height: 470)
+        .frame(width: 400, height: 420)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in login.refresh() }
     }
 
@@ -70,19 +69,22 @@ struct SettingsView: View {
             }
             Toggle(L("Open at login"), isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
             if let note = login.note { Text(note).font(.caption).foregroundStyle(.orange) }
+            updates
         }
     }
 
-    private var downloadTool: some View {
-        Section(L("Download Tools")) {
-            LabeledContent("yt-dlp \(updater.version)") {
-                HStack {
-                    switch updater.state {
-                    case .working: Text(L("Updating…")).foregroundStyle(.secondary)
-                    case .upToDate: Text(L("Up to date")).foregroundStyle(.secondary)
-                    case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
-                    case .idle: EmptyView()
-                    }
+    private var updates: some View {
+        LabeledContent("OtoDrop \(updater.appVersion)") {
+            HStack {
+                switch updater.state {
+                case .working: Text(L("Updating…")).foregroundStyle(.secondary)
+                case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
+                case .upToDate where updater.newAppVersion == nil: Text(L("Up to date")).foregroundStyle(.secondary)
+                case .upToDate, .idle: EmptyView()
+                }
+                if let version = updater.newAppVersion {
+                    Button(L("Download %@", version)) { NSWorkspace.shared.open(Updater.website) }.buttonStyle(.borderedProminent)
+                } else {
                     Button(L("Check for Updates")) { Task { await updater.update() } }.disabled(updater.state == .working)
                 }
             }

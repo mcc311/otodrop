@@ -4,9 +4,7 @@
 
 English | [繁體中文](README.zh-Hant.md)
 
-Paste a link, and the music drops onto your Mac.
-
-OtoDrop is a macOS menu bar app that saves YouTube videos as MP3 or MP4. See the [website](https://otodrop.mcc311.me/) for a quick tour.
+OtoDrop is a free Mac menu bar app that saves YouTube videos as MP3 or MP4. See the [website](https://otodrop.mcc311.me/) for pictures and a short guide.
 
 ![OtoDrop showing a video preview, two downloads and the settings window](docs/screenshot.png)
 
@@ -14,13 +12,11 @@ OtoDrop is a macOS menu bar app that saves YouTube videos as MP3 or MP4. See the
 
 1. Download [OtoDrop.dmg](https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg).
 2. Open it and drag OtoDrop into Applications.
-3. Open OtoDrop. A note icon appears in the menu bar. Click it to start.
-
-Everything it needs is included.
+3. Open OtoDrop and click the note in your menu bar. There's nothing else to install.
 
 Requires macOS 14 or later, on Apple silicon or Intel.
 
-**Prefer Homebrew?**
+### Homebrew
 
 ```bash
 brew install --cask mcc311/tap/otodrop
@@ -28,21 +24,27 @@ brew install --cask mcc311/tap/otodrop
 
 ## Use
 
-1. Copy a YouTube link, then click the note icon in the menu bar.
+1. Copy a YouTube link, then click the note in your menu bar.
 2. Check the cover and title, then click **Download**.
 3. The file is saved to your Downloads folder, or another folder you choose in **Settings…**.
 
-To change the format, resolution or quality, or to open OtoDrop at login, choose **Settings…** from the menu at the top right of the panel.
+Format, quality, language and opening at login are all in **Settings…**, in the menu at the top right of the panel.
 
-OtoDrop is available in English, Traditional and Simplified Chinese, Japanese, Korean, Spanish, French, German, Italian, Brazilian Portuguese and Russian. It follows your system language, or you can choose one in **Settings…**.
+OtoDrop comes in English, Traditional and Simplified Chinese, Japanese, Korean, Spanish, French, German, Italian, Brazilian Portuguese and Russian. It uses your system language unless you pick another.
 
-**Downloads suddenly failing?** YouTube has probably changed something, and a newer yt-dlp usually fixes it. OtoDrop checks for one every day; to check now, click **Check for Updates** in Settings.
+### If downloads stop working
+
+YouTube has probably changed something. OtoDrop updates its download tool by itself, at launch and once a day. If you can't wait, click **Check for Updates** in Settings.
+
+### Updating OtoDrop
+
+A dot on the menu bar icon means a new version is out. Download it and drag it into Applications to replace the old one. With Homebrew, run `brew update && brew upgrade --cask otodrop`.
 
 ## Privacy
 
-- Opening the panel reads your clipboard. If it holds a YouTube link, OtoDrop fills it in and asks YouTube for the video's details. Anything else is ignored, and never stored or sent.
-- Once a day, OtoDrop checks GitHub for a new version of yt-dlp.
-- No data collection, ads or tracking.
+- When you open the panel, OtoDrop reads your clipboard. If it finds a YouTube link, it fills it in and asks YouTube for the video's details. Anything else is ignored, never stored or sent.
+- At launch and once a day, it checks GitHub for new versions of OtoDrop and yt-dlp.
+- There is no data collection, advertising or tracking.
 
 ## Uninstall
 

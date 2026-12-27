@@ -18,7 +18,7 @@
 "Cancel" = "Cancelar";
 "Show in Finder" = "Mostrar en el Finder";
 "Try Again" = "Reintentar";
-"yt-dlp not found" = "No se encontró yt-dlp";
+"OtoDrop is missing a file. Download OtoDrop again." = "Falta un archivo de OtoDrop. Vuelve a descargar la app.";
 "Allow OtoDrop in System Settings → General → Login Items." = "Permite OtoDrop en Ajustes del Sistema → General → Ítems de inicio.";
 "Downloads" = "Descargas";
 "Format" = "Formato";
@@ -41,7 +41,6 @@
 "Language" = "Idioma";
 "System Default" = "Predeterminado del sistema";
 "The download failed or was damaged. Try again." = "La descarga ha fallado o está dañada. Inténtalo de nuevo.";
-"Download Tools" = "Herramientas de descarga";
 "Check for Updates" = "Buscar actualizaciones";
 "Updating…" = "Actualizando…";
 "Up to date" = "Actualizado";

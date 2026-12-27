@@ -18,7 +18,7 @@
 "Cancel" = "キャンセル";
 "Show in Finder" = "Finder に表示";
 "Try Again" = "再試行";
-"yt-dlp not found" = "yt-dlp が見つかりません";
+"OtoDrop is missing a file. Download OtoDrop again." = "必要なファイルが見つかりません。OtoDrop をもう一度ダウンロードしてください。";
 "Allow OtoDrop in System Settings → General → Login Items." = "「システム設定 → 一般 → ログイン項目」で OtoDrop を許可してください。";
 "Downloads" = "ダウンロード";
 "Format" = "形式";
@@ -41,7 +41,6 @@
 "Language" = "言語";
 "System Default" = "システムに合わせる";
 "The download failed or was damaged. Try again." = "ダウンロードに失敗したか、ファイルが壊れています。もう一度お試しください。";
-"Download Tools" = "ダウンロードツール";
 "Check for Updates" = "アップデートを確認";
 "Updating…" = "アップデート中…";
 "Up to date" = "最新です";

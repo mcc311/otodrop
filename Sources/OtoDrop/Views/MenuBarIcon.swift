@@ -22,11 +22,13 @@ func strokeGlyph(_ c: CGContext, in r: CGRect, color: CGColor, width: CGFloat = 
     c.restoreGState()
 }
 
-/// Single-color menu bar icon that adapts to light and dark
-func menuBarIcon() -> NSImage {
+/// Single-color menu bar icon that adapts to light and dark. The dot means that a new version is available.
+func menuBarIcon(dot: Bool = false) -> NSImage {
     let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
         guard let c = NSGraphicsContext.current?.cgContext else { return false }
-        strokeGlyph(c, in: rect, color: NSColor.black.cgColor, width: 9)
+        // The note moves left to make room for the dot
+        strokeGlyph(c, in: dot ? rect.offsetBy(dx: -3.2, dy: 0) : rect, color: NSColor.black.cgColor, width: 9)
+        if dot { c.fillEllipse(in: CGRect(x: rect.maxX - 5.5, y: rect.maxY - 6, width: 5.5, height: 5.5)) }
         return true
     }
     image.isTemplate = true

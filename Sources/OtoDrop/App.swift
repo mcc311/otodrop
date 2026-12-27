@@ -7,7 +7,7 @@ final class AppServices {
 
     let preferences = Preferences()
     let downloads: DownloadStore
-    let updater: YtDlpUpdater
+    let updater: Updater
     let panel: PanelModel
     let settings: SettingsWindow
     private let tools = Tools.standard
@@ -15,7 +15,9 @@ final class AppServices {
     private init() {
         let ytDlp = YtDlp(tools: tools)
         downloads = DownloadStore(ytDlp: ytDlp, folder: { [preferences] in preferences.folder })
-        updater = YtDlpUpdater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"))
+        updater = Updater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"),
+                          appReleases: GitHubReleases(repository: "mcc311/otodrop"),
+                          appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
         panel = PanelModel(loader: PreviewLoader(ytDlp: ytDlp))
         settings = SettingsWindow(preferences: preferences, updater: updater)
     }
@@ -25,6 +27,9 @@ final class AppServices {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) { AppServices.shared.removeLeftovers() }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Task { await AppServices.shared.updater.updateQuietly(atLaunch: true) }
+    }
     func applicationWillTerminate(_ notification: Notification) { AppServices.shared.downloads.stopAll() }
 }
 
@@ -32,19 +37,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct OtoDropApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @ObservedObject private var downloads = AppServices.shared.downloads
+    @ObservedObject private var updater = AppServices.shared.updater
     private let services = AppServices.shared
 
     var body: some Scene {
         MenuBarExtra {
-            Panel(downloads: downloads, model: services.panel, preferences: services.preferences, updater: services.updater) {
+            Panel(downloads: downloads, model: services.panel, preferences: services.preferences, updater: updater) {
                 services.settings.show()
             }
         } label: {
             Group {
                 if downloads.activeCount > 0 { Image(systemName: "arrow.down.circle.fill") }
-                else { Image(nsImage: menuBarIcon()) }
+                else { Image(nsImage: menuBarIcon(dot: updater.newAppVersion != nil)) }
             }
-            .accessibilityLabel("OtoDrop")
+            .accessibilityLabel(updater.newAppVersion.map { "OtoDrop, " + L("Download %@", "OtoDrop " + $0) } ?? "OtoDrop")
         }
         .menuBarExtraStyle(.window)
     }

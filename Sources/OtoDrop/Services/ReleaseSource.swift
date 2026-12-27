@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where new versions of yt-dlp are published
+/// Where new versions are published
 protocol ReleaseSource {
     func latestVersion() async throws -> String
     func file(_ name: String, version: String) async throws -> Data

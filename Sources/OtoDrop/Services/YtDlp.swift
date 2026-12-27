@@ -29,7 +29,7 @@ struct YtDlp {
     }
 
     private func launch(_ arguments: [String], output: Pipe, errors: Pipe) throws -> Process {
-        guard let ytDlp = tools.ytDlp else { throw UserError(L("yt-dlp not found")) }
+        guard let ytDlp = tools.ytDlp else { throw UserError(L("OtoDrop is missing a file. Download OtoDrop again.")) }
         let process = tools.process(ytDlp: ytDlp.file, arguments)
         process.standardOutput = output
         process.standardError = errors

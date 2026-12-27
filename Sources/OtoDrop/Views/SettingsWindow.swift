@@ -4,11 +4,11 @@ import SwiftUI
 @MainActor
 final class SettingsWindow {
     private let preferences: Preferences
-    private let updater: YtDlpUpdater
+    private let updater: Updater
     private var titleUpdates: AnyCancellable?
     private lazy var window = makeWindow()
 
-    init(preferences: Preferences, updater: YtDlpUpdater) {
+    init(preferences: Preferences, updater: Updater) {
         self.preferences = preferences
         self.updater = updater
     }

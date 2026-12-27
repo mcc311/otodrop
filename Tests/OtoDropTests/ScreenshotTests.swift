@@ -4,6 +4,8 @@ import XCTest
 
 /// Draws the app in every language. Run with: OTODROP_SCREENSHOTS=<folder> swift test --filter ScreenshotTests
 /// The picture is Big Buck Bunny (CC BY 3.0, Blender Foundation).
+private let projectVersion = (try? String(contentsOf: project.appendingPathComponent("VERSION"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
 @MainActor
 final class ScreenshotTests: XCTestCase {
     /// Draws its controls as if it were the front window
@@ -29,7 +31,7 @@ final class ScreenshotTests: XCTestCase {
                                   channel: "Blender", duration: "10:35", coverURL: nil, info: Data(), cover: image)
         let tools = try fakeTools(self, python: "")
         try writeScript("", to: tools.updates.appendingPathComponent(Tools.fileName(ofYtDlp: "2026.12.12")))
-        let updater = YtDlpUpdater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), defaults: freshDefaults(self))
+        let updater = Updater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), appReleases: GitHubReleases(repository: "mcc311/otodrop"), appVersion: projectVersion, defaults: freshDefaults(self))
 
         for language in Localization.languages {
             let preferences = Preferences(defaults: freshDefaults(self))
@@ -46,6 +48,12 @@ final class ScreenshotTests: XCTestCase {
             let right = await draw(SettingsView(preferences: preferences, updater: updater))
             if ["zh-Hant", "de", "ru"].contains(language) {
                 preferences.folder = URL(fileURLWithPath: "/Volumes/A drive with quite a long name")
+                updater.newAppVersion = "1.10.0"
+                defer { updater.newAppVersion = nil }
+                try save(await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {})), to: output.appendingPathComponent("update.\(language).png"))
+                try save(await draw(HStack(spacing: 20) {
+                    ForEach([false, true], id: \.self) { Image(nsImage: menuBarIcon(dot: $0)) }
+                }.padding(10)), to: output.appendingPathComponent("icon.png"))
                 try save(await draw(SettingsView(preferences: preferences, updater: updater)), to: output.appendingPathComponent("missing.\(language).png"))
             }
             try save(compose(left, right), to: output.appendingPathComponent(language == "en" ? "screenshot.png" : "screenshot.\(language).png"))
@@ -113,7 +121,7 @@ final class SettingsWindowTests: XCTestCase {
         defer { Localization.bundle = .main; Localization.language = "" }
         let preferences = Preferences(defaults: freshDefaults(self))
         preferences.language = "en"
-        let settings = SettingsWindow(preferences: preferences, updater: YtDlpUpdater(tools: try fakeTools(self, python: ""), releases: GitHubReleases(repository: "yt-dlp/yt-dlp")))
+        let settings = SettingsWindow(preferences: preferences, updater: Updater(tools: try fakeTools(self, python: ""), releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), appReleases: GitHubReleases(repository: "mcc311/otodrop"), appVersion: projectVersion))
         settings.show()
         let window = try XCTUnwrap(NSApp.windows.first { $0.title == "OtoDrop Settings" })
         defer { window.close() }

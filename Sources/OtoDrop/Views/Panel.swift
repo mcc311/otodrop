@@ -5,7 +5,7 @@ struct Panel: View {
     @ObservedObject var downloads: DownloadStore
     @ObservedObject var model: PanelModel
     @ObservedObject var preferences: Preferences
-    let updater: YtDlpUpdater
+    @ObservedObject var updater: Updater
     let openSettings: () -> Void
 
     var body: some View {
@@ -27,13 +27,17 @@ struct Panel: View {
 
     private func opened() {
         model.refresh()
-        Task { await updater.updateDaily() }
+        Task { await updater.updateQuietly() }
     }
 
     private var header: some View {
         HStack {
             Text("OtoDrop").font(.callout).foregroundStyle(.secondary)
             Spacer()
+            if let version = updater.newAppVersion {
+                Button(L("Download %@", "OtoDrop " + version)) { NSWorkspace.shared.open(Updater.website) }
+                    .buttonStyle(.link).font(.callout)
+            }
             Menu {
                 Button(L("Settings…"), action: openSettings)
                 Button(L("Open Download Folder")) { NSWorkspace.shared.open(downloads.folder) }

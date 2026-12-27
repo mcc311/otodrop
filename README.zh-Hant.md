@@ -4,9 +4,7 @@
 
 [English](README.md) | 繁體中文
 
-貼上網址，音樂就落到你的 Mac。
-
-OtoDrop 是 macOS 選單列小工具，可以把 YouTube 影片存成 MP3 或 MP4。
+OtoDrop 是免費的 Mac 選單列小工具，能把 YouTube 影片存成 MP3 或 MP4。圖文介紹請看[網站](https://otodrop.mcc311.me/zh-Hant/)。
 
 ![OtoDrop 的影片預覽、兩個下載項目和設定視窗](docs/screenshot.zh-Hant.png)
 
@@ -14,13 +12,11 @@ OtoDrop 是 macOS 選單列小工具，可以把 YouTube 影片存成 MP3 或 MP
 
 1. 下載 [OtoDrop.dmg](https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg)。
 2. 打開後，把 OtoDrop 拖進「應用程式」。
-3. 打開 OtoDrop，選單列會出現音符圖示。點它就可以開始用了。
-
-需要的工具都已經內附。
+3. 打開 OtoDrop，點一下選單列上的音符就能用，不用再裝其他東西。
 
 需要 macOS 14 以上，Apple 晶片和 Intel 都支援。
 
-**習慣用 Homebrew？**
+### 用 Homebrew 安裝
 
 ```bash
 brew install --cask mcc311/tap/otodrop
@@ -28,21 +24,27 @@ brew install --cask mcc311/tap/otodrop
 
 ## 使用
 
-1. 複製 YouTube 網址，點選單列上的音符圖示。
-2. 確認封面和標題後，按「下載」。
-3. 檔案會存到「下載」資料夾，也可以在「設定…」裡改成其他資料夾。
+1. 複製 YouTube 網址，再點一下選單列上的音符。
+2. 確認封面和標題，再按「下載」。
+3. 檔案會存進「下載」資料夾，想存到別的地方可以在設定裡改。
 
-格式、解析度、音質和開機時自動啟動，都在面板右上角選單的「設定…」裡。
+格式、畫質、語言和開機自動啟動，都在面板右上角選單的「設定…」裡。
 
-介面支援英文、繁體中文、簡體中文、日文、韓文、西班牙文、法文、德文、義大利文、巴西葡萄牙文和俄文，預設跟隨系統語言，也可以在「設定…」裡自己選。
+介面有英文、繁體中文、簡體中文、日文、韓文、西班牙文、法文、德文、義大利文、巴西葡萄牙文和俄文，預設跟著系統語言。
 
-**突然不能下載？** 通常是 YouTube 改版，更新 yt-dlp 多半就會好。OtoDrop 每天會自動檢查一次，也可以在設定裡按「檢查更新」。
+### 突然不能下載
+
+多半是 YouTube 改版了。OtoDrop 啟動時會更新下載工具，之後每天更新一次。想馬上更新，請到設定裡按「檢查更新」。
+
+### 更新 OtoDrop
+
+選單列圖示出現小圓點，就是有新版了。下載後拖進「應用程式」，取代舊版就好。用 Homebrew 安裝的話，請執行 `brew update && brew upgrade --cask otodrop`。
 
 ## 隱私
 
-- 打開面板時會讀取剪貼簿。如果是 YouTube 網址，就自動帶入並向 YouTube 讀取影片資訊；其他內容不會使用，也不會儲存或傳送。
-- 每天會到 GitHub 檢查一次 yt-dlp 有沒有新版本。
-- 不收集任何資料，也沒有廣告或追蹤。
+- 打開面板時，OtoDrop 會讀取剪貼簿。如果有 YouTube 網址，就自動填入，並向 YouTube 查詢影片資訊。其他內容會略過，不會儲存或傳送。
+- 每次啟動和每天會到 GitHub 檢查 OtoDrop 和 yt-dlp 有沒有新版本。
+- 不蒐集資料，也沒有廣告或追蹤。
 
 ## 移除
 
@@ -70,7 +72,7 @@ brew uninstall --cask --zap otodrop
 
 ## 聲明
 
-OtoDrop 與 YouTube、Google 無關，也未獲其認可。請只下載你擁有權利或已獲授權的內容，並遵守網站的服務條款及當地法律。
+OtoDrop 與 YouTube、Google 無關，也未經它們認可。請只下載你擁有或已取得授權的內容，並遵守網站條款和當地法律。
 
 程式碼以 [MIT](LICENSE) 授權。下載由 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 完成。
 

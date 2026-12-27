@@ -16,10 +16,11 @@ final class LiveTests: XCTestCase {
         let old = Tools(bundled: folder.appendingPathComponent("tools"), updates: folder.appendingPathComponent("updates"))
         try fm.createDirectory(at: old.bundled, withIntermediateDirectories: true)
         try fm.createSymbolicLink(at: old.bundled.appendingPathComponent("python"), withDestinationURL: bundled.appendingPathComponent("python"))
-        let updater = YtDlpUpdater(tools: old, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), defaults: freshDefaults(self))
+        let updater = Updater(tools: old, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), appReleases: GitHubReleases(repository: "mcc311/otodrop"), appVersion: "1.0.0", defaults: freshDefaults(self))
         await updater.update()
         XCTAssertEqual(updater.state, .upToDate)
-        XCTAssertTrue(updater.version.hasPrefix("20"), updater.version)
+        XCTAssertTrue(Tools.isNewer(try XCTUnwrap(updater.newAppVersion), than: "1.1"))
+        XCTAssertTrue(updater.ytDlpVersion.hasPrefix("20"), updater.ytDlpVersion)
     }
 
     func testDownloadsAudioAndVideo() async throws {

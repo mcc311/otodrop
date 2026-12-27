@@ -18,7 +18,7 @@
 "Cancel" = "取消";
 "Show in Finder" = "在访达中显示";
 "Try Again" = "重试";
-"yt-dlp not found" = "找不到 yt-dlp";
+"OtoDrop is missing a file. Download OtoDrop again." = "OtoDrop 缺少必要的文件，请重新下载安装。";
 "Allow OtoDrop in System Settings → General → Login Items." = "请在“系统设置 → 通用 → 登录项”中允许 OtoDrop";
 "Downloads" = "下载";
 "Format" = "格式";
@@ -41,7 +41,6 @@
 "Language" = "语言";
 "System Default" = "跟随系统";
 "The download failed or was damaged. Try again." = "下载失败或文件已损坏，请重试。";
-"Download Tools" = "下载工具";
 "Check for Updates" = "检查更新";
 "Updating…" = "正在更新…";
 "Up to date" = "已是最新版本";
