@@ -31,7 +31,6 @@
 "Open at login" = "Open at login";
 "OtoDrop Settings" = "OtoDrop Settings";
 "Settings…" = "Settings…";
-"Open Downloads Folder" = "Open Downloads Folder";
 "Clear Finished Downloads" = "Clear Finished Downloads";
 "Quit OtoDrop" = "Quit OtoDrop";
 "Menu" = "Menu";
@@ -41,11 +40,13 @@
 "Reading video information…" = "Reading video information…";
 "Language" = "Language";
 "System Default" = "System Default";
-"Before first use, OtoDrop needs to download yt-dlp and Deno from their official sites, about %d MB. You only do this once." = "Before first use, OtoDrop needs to download yt-dlp and Deno from their official sites, about %d MB. You only do this once.";
-"Set Up" = "Set Up";
-"Setting up… %d%%" = "Setting up… %d%%";
 "The download failed or was damaged. Try again." = "The download failed or was damaged. Try again.";
 "Download Tools" = "Download Tools";
 "Check for Updates" = "Check for Updates";
 "Updating…" = "Updating…";
 "Up to date" = "Up to date";
+"Open Download Folder" = "Open Download Folder";
+"Save to" = "Save to";
+"Choose…" = "Choose…";
+"This folder can’t be found. Choose another one." = "This folder can’t be found. Choose another one.";
+"The folder “%@” can’t be found. Choose another one in Settings." = "The folder “%@” can’t be found. Choose another one in Settings.";

@@ -31,7 +31,6 @@
 "Open at login" = "ログイン時に開く";
 "OtoDrop Settings" = "OtoDrop 設定";
 "Settings…" = "設定…";
-"Open Downloads Folder" = "ダウンロードフォルダを開く";
 "Clear Finished Downloads" = "ダウンロード履歴を消去";
 "Quit OtoDrop" = "OtoDrop を終了";
 "Menu" = "メニュー";
@@ -41,11 +40,13 @@
 "Reading video information…" = "動画の情報を取得中…";
 "Language" = "言語";
 "System Default" = "システムに合わせる";
-"Before first use, OtoDrop needs to download yt-dlp and Deno from their official sites, about %d MB. You only do this once." = "初めて使う前に、yt-dlp と Deno を公式サイトからダウンロードします（約 %d MB）。必要なのは最初の1回だけです。";
-"Set Up" = "準備を始める";
-"Setting up… %d%%" = "準備中 %d%%";
 "The download failed or was damaged. Try again." = "ダウンロードに失敗したか、ファイルが壊れています。もう一度お試しください。";
 "Download Tools" = "ダウンロードツール";
 "Check for Updates" = "アップデートを確認";
 "Updating…" = "アップデート中…";
 "Up to date" = "最新です";
+"Open Download Folder" = "ダウンロードフォルダを開く";
+"Save to" = "保存先";
+"Choose…" = "選択…";
+"This folder can’t be found. Choose another one." = "このフォルダが見つかりません。別のフォルダを選択してください。";
+"The folder “%@” can’t be found. Choose another one in Settings." = "フォルダ「%@」が見つかりません。設定で別のフォルダを選択してください。";

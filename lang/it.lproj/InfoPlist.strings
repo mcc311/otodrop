@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "Salva i file scaricati nella cartella Download.";
+"NSDesktopFolderUsageDescription" = "Salva i file scaricati nella cartella che hai scelto.";
+"NSDocumentsFolderUsageDescription" = "Salva i file scaricati nella cartella che hai scelto.";
+"NSRemovableVolumesUsageDescription" = "Salva i file scaricati nella cartella che hai scelto.";
+"NSNetworkVolumesUsageDescription" = "Salva i file scaricati nella cartella che hai scelto.";

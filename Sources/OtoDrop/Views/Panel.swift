@@ -5,13 +5,12 @@ struct Panel: View {
     @ObservedObject var downloads: DownloadStore
     @ObservedObject var model: PanelModel
     @ObservedObject var preferences: Preferences
-    let toolbox: Toolbox
+    let updater: YtDlpUpdater
     let openSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            if !model.missing.isEmpty { SetupCard(toolbox: toolbox) { model.refresh() } }
             linkField
             fetchResult
             if !downloads.jobs.isEmpty {
@@ -28,7 +27,7 @@ struct Panel: View {
 
     private func opened() {
         model.refresh()
-        Task { await toolbox.updateDaily() }
+        Task { await updater.updateDaily() }
     }
 
     private var header: some View {
@@ -37,7 +36,7 @@ struct Panel: View {
             Spacer()
             Menu {
                 Button(L("Settings…"), action: openSettings)
-                Button(L("Open Downloads Folder")) { NSWorkspace.shared.open(downloads.folder) }
+                Button(L("Open Download Folder")) { NSWorkspace.shared.open(downloads.folder) }
                 if downloads.jobs.count > downloads.activeCount {
                     Button(L("Clear Finished Downloads")) { downloads.clearFinished() }
                 }
@@ -92,7 +91,7 @@ struct Panel: View {
 
     /// Downloads only once the preview is ready
     private func download() {
-        guard model.missing.isEmpty, let preview = model.preview else { return }
+        guard let preview = model.preview else { return }
         downloads.start(preview, preferences.options)
         model.text = ""
     }

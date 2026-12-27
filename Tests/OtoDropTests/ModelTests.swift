@@ -61,6 +61,9 @@ final class ModelTests: XCTestCase {
         let preferences = Preferences(defaults: defaults)
         preferences.options = DownloadOptions(video: true, height: 720, quality: "128K")
         XCTAssertEqual(Preferences(defaults: defaults).options, preferences.options)
+        XCTAssertEqual(preferences.folder.lastPathComponent, "Downloads")
+        preferences.folder = URL(fileURLWithPath: "/Volumes/My Drive/音樂")
+        XCTAssertEqual(Preferences(defaults: defaults).folder.path, "/Volumes/My Drive/音樂")
         defaults.set(999, forKey: "height")
         XCTAssertEqual(Preferences(defaults: defaults).options.height, 1080)
     }

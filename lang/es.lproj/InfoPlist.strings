@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "Guarda tus descargas en la carpeta Descargas.";
+"NSDesktopFolderUsageDescription" = "Guarda tus descargas en la carpeta que elegiste.";
+"NSDocumentsFolderUsageDescription" = "Guarda tus descargas en la carpeta que elegiste.";
+"NSRemovableVolumesUsageDescription" = "Guarda tus descargas en la carpeta que elegiste.";
+"NSNetworkVolumesUsageDescription" = "Guarda tus descargas en la carpeta que elegiste.";

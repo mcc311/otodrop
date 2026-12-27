@@ -27,29 +27,28 @@ final class ScreenshotTests: XCTestCase {
         let image = try await NSImage(data: URLSession.shared.data(from: URL(string: "https://i.ytimg.com/vi/aqz-KE-bpKQ/mqdefault.jpg")!).0)
         let sample = VideoPreview(url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
                                   channel: "Blender", duration: "10:35", coverURL: nil, info: Data(), cover: image)
-        let ready = try temporaryFolder(self), empty = try temporaryFolder(self)
-        for tool in ToolLocator.required { try writeScript("", to: ready.appendingPathComponent(tool)) }
+        let tools = try fakeTools(self, python: "")
+        try writeScript("", to: tools.updates.appendingPathComponent(Tools.fileName(ofYtDlp: "2026.12.12")))
+        let updater = YtDlpUpdater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), defaults: freshDefaults(self))
 
         for language in Localization.languages {
             let preferences = Preferences(defaults: freshDefaults(self))
             preferences.language = language
-            func panel(_ folder: URL, link: String) -> (Panel, PanelModel, DownloadStore, Toolbox) {
-                let locator = ToolLocator(support: folder, directories: [folder.path]), ytDlp = YtDlp(locator)
-                let model = PanelModel(locator: locator, loader: Loader(sample: sample), clipboard: { nil })
-                let store = DownloadStore(ytDlp: ytDlp), toolbox = Toolbox(locator: locator, installer: ToolInstaller(locator: locator, releases: GitHubReleases(), isBusy: { false }))
-                model.text = link
-                return (Panel(downloads: store, model: model, preferences: preferences, toolbox: toolbox, openSettings: {}), model, store, toolbox)
-            }
-            let (main, model, store, toolbox) = panel(ready, link: sample.url)
+            let model = PanelModel(loader: Loader(sample: sample), clipboard: { nil })
+            model.text = sample.url
+            let store = DownloadStore(ytDlp: YtDlp(tools: tools), folder: { preferences.folder })
             await eventually { model.preview != nil }
             let running = DownloadJob(sample, DownloadOptions(video: true)), done = DownloadJob(sample, DownloadOptions())
             running.progress = 0.62; done.state = .done
             store.jobs = [running, done]; store.activeCount = 1
-            let left = await draw(main)
+            let left = await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {}))
             preferences.options.video = true
-            let right = await draw(SettingsView(preferences: preferences, toolbox: toolbox))
+            let right = await draw(SettingsView(preferences: preferences, updater: updater))
+            if ["zh-Hant", "de", "ru"].contains(language) {
+                preferences.folder = URL(fileURLWithPath: "/Volumes/A drive with quite a long name")
+                try save(await draw(SettingsView(preferences: preferences, updater: updater)), to: output.appendingPathComponent("missing.\(language).png"))
+            }
             try save(compose(left, right), to: output.appendingPathComponent(language == "en" ? "screenshot.png" : "screenshot.\(language).png"))
-            if ["en", "zh-Hant", "de"].contains(language) { try save(await draw(panel(empty, link: "").0), to: output.appendingPathComponent("setup.\(language).png")) }
         }
     }
 
@@ -112,9 +111,9 @@ final class SettingsWindowTests: XCTestCase {
         _ = NSApplication.shared
         Localization.bundle = Bundle(path: project.appendingPathComponent("lang").path)!
         defer { Localization.bundle = .main; Localization.language = "" }
-        let preferences = Preferences(defaults: freshDefaults(self)), folder = try temporaryFolder(self), locator = ToolLocator(support: folder, directories: [])
+        let preferences = Preferences(defaults: freshDefaults(self))
         preferences.language = "en"
-        let settings = SettingsWindow(preferences: preferences, toolbox: Toolbox(locator: locator, installer: ToolInstaller(locator: locator, releases: GitHubReleases(), isBusy: { false })))
+        let settings = SettingsWindow(preferences: preferences, updater: YtDlpUpdater(tools: try fakeTools(self, python: ""), releases: GitHubReleases(repository: "yt-dlp/yt-dlp")))
         settings.show()
         let window = try XCTUnwrap(NSApp.windows.first { $0.title == "OtoDrop Settings" })
         defer { window.close() }

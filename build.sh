@@ -10,13 +10,13 @@ for ARCH in arm64 x86_64; do
   swift build "${OPTIONS[@]}"
   BINARIES+=("$(swift build "${OPTIONS[@]}" --show-bin-path)/OtoDrop")
 done
-[ -x ffmpeg/out/ffmpeg ] && [ -x ffmpeg/out/ffprobe ] || ./ffmpeg/build.sh
+[ -d tools/out ] || ./tools/build.sh
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 lipo -create "${BINARIES[@]}" -output "$APP/Contents/MacOS/OtoDrop"
 strip -S -x "$APP/Contents/MacOS/OtoDrop"   # drop debug info, which contains local paths
-cp ffmpeg/out/ffmpeg ffmpeg/out/ffprobe "$APP/Contents/Helpers/"
-cp -R ffmpeg/licenses icon/AppIcon.icns lang/*.lproj "$APP/Contents/Resources/"
+cp -R tools/out "$APP/Contents/Resources/tools"
+cp -R tools/licenses icon/AppIcon.icns lang/*.lproj "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -33,11 +33,17 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSDownloadsFolderUsageDescription</key><string>Saves your downloads to the Downloads folder.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Saves your downloads to the folder you chose.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Saves your downloads to the folder you chose.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>Saves your downloads to the folder you chose.</string>
+<key>NSNetworkVolumesUsageDescription</key><string>Saves your downloads to the folder you chose.</string>
 </dict></plist>
 PLIST
 SIGN=(--sign -)
 [ -z "${SIGN_ID:-}" ] || SIGN=(--options runtime --timestamp --sign "$SIGN_ID")
-codesign --force "${SIGN[@]}" "$APP/Contents/Helpers/ffmpeg" "$APP/Contents/Helpers/ffprobe"
+TOOLS="$APP/Contents/Resources/tools"
+codesign --force "${SIGN[@]}" "$TOOLS/ffmpeg" "$TOOLS/ffprobe" "$TOOLS/python/bin/python3" "$TOOLS"/python/lib/python3.13/lib-dynload/*.so
+codesign --force "${SIGN[@]}" --entitlements tools/javascript.entitlements "$TOOLS/javascript"
 codesign --force "${SIGN[@]}" "$APP"
 codesign --verify --strict --deep "$APP"
 echo "Built $APP $VERSION"

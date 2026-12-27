@@ -31,7 +31,6 @@
 "Open at login" = "開機時自動啟動";
 "OtoDrop Settings" = "OtoDrop 設定";
 "Settings…" = "設定…";
-"Open Downloads Folder" = "打開下載資料夾";
 "Clear Finished Downloads" = "清除下載紀錄";
 "Quit OtoDrop" = "結束 OtoDrop";
 "Menu" = "選單";
@@ -41,11 +40,13 @@
 "Reading video information…" = "讀取影片資訊中…";
 "Language" = "語言";
 "System Default" = "跟隨系統";
-"Before first use, OtoDrop needs to download yt-dlp and Deno from their official sites, about %d MB. You only do this once." = "第一次使用前，OtoDrop 需要從官方網站下載 yt-dlp 和 Deno，大約 %d MB，只需要做一次。";
-"Set Up" = "開始準備";
-"Setting up… %d%%" = "準備中 %d%%";
 "The download failed or was damaged. Try again." = "下載失敗或檔案損壞，請再試一次。";
 "Download Tools" = "下載工具";
 "Check for Updates" = "檢查更新";
 "Updating…" = "更新中…";
 "Up to date" = "已是最新版本";
+"Open Download Folder" = "打開下載資料夾";
+"Save to" = "儲存位置";
+"Choose…" = "選擇…";
+"This folder can’t be found. Choose another one." = "找不到這個資料夾，請重新選擇。";
+"The folder “%@” can’t be found. Choose another one in Settings." = "找不到「%@」資料夾，請到設定重新選擇。";

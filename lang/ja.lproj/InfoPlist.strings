@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "ダウンロードしたファイルを「ダウンロード」フォルダに保存します。";
+"NSDesktopFolderUsageDescription" = "ダウンロードしたファイルを、選択したフォルダに保存します。";
+"NSDocumentsFolderUsageDescription" = "ダウンロードしたファイルを、選択したフォルダに保存します。";
+"NSRemovableVolumesUsageDescription" = "ダウンロードしたファイルを、選択したフォルダに保存します。";
+"NSNetworkVolumesUsageDescription" = "ダウンロードしたファイルを、選択したフォルダに保存します。";

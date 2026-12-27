@@ -4,4 +4,5 @@ dist/
 ffmpeg/src/
 ffmpeg/out/
 .build/
-ffmpeg/work/
+tools/src/
+tools/out/

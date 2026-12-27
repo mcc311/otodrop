@@ -1,76 +1,32 @@
 import Foundation
 
-/// Where tools are published
+/// Where new versions of yt-dlp are published
 protocol ReleaseSource {
-    func latestVersion(of repository: String) async throws -> String
-    func text(_ file: String, version: String, of repository: String) async throws -> String
-    func download(_ file: String, version: String, of repository: String, to target: URL, progress: @escaping (Double) -> Void) async throws
+    func latestVersion() async throws -> String
+    func file(_ name: String, version: String) async throws -> Data
 }
 
 struct GitHubReleases: ReleaseSource {
     static var failure: UserError { UserError(L("The download failed or was damaged. Try again.")) }
+    let repository: String
 
     /// The "latest" page redirects to .../tag/<version>
-    func latestVersion(of repository: String) async throws -> String {
-        var request = URLRequest(url: page(repository, "latest"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+    func latestVersion() async throws -> String {
+        var request = request("latest")
         request.httpMethod = "HEAD"
-        let reply = try await URLSession.shared.data(for: request).1
-        try Self.check(reply)
-        guard let url = reply.url, url.pathComponents.dropLast().last == "tag" else { throw Self.failure }
+        let url = try await load(request).1.url
+        guard let url, url.pathComponents.dropLast().last == "tag" else { throw Self.failure }
         return url.lastPathComponent
     }
 
-    func text(_ file: String, version: String, of repository: String) async throws -> String {
-        let (data, reply) = try await URLSession.shared.data(from: page(repository, "download/\(version)/\(file)"))
-        try Self.check(reply)
-        return String(decoding: data, as: UTF8.self)
-    }
+    func file(_ name: String, version: String) async throws -> Data { try await load(request("download/\(version)/\(name)")).0 }
 
-    func download(_ file: String, version: String, of repository: String, to target: URL, progress: @escaping (Double) -> Void) async throws {
-        try Self.check(await FileDownload.run(page(repository, "download/\(version)/\(file)"), to: target, progress: progress))
+    private func request(_ path: String) -> URLRequest {
+        URLRequest(url: URL(string: "https://github.com/\(repository)/releases/\(path)")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
     }
-
-    private func page(_ repository: String, _ path: String) -> URL { URL(string: "https://github.com/\(repository)/releases/\(path)")! }
-    private static func check(_ reply: URLResponse) throws {
-        guard (reply as? HTTPURLResponse)?.statusCode == 200 else { throw failure }
-    }
-}
-
-/// A download that reports progress
-private final class FileDownload: NSObject, URLSessionDownloadDelegate {
-    private let target: URL
-    private let progress: (Double) -> Void
-    private var done: CheckedContinuation<URLResponse, Error>?
-    private var moveError: Error?
-
-    private init(_ target: URL, _ progress: @escaping (Double) -> Void) {
-        self.target = target
-        self.progress = progress
-    }
-
-    static func run(_ url: URL, to target: URL, progress: @escaping (Double) -> Void) async throws -> URLResponse {
-        let download = FileDownload(target, progress)
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 30
-        let session = URLSession(configuration: configuration, delegate: download, delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
-        return try await withCheckedThrowingContinuation { done in
-            download.done = done
-            session.downloadTask(with: url).resume()
-        }
-    }
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData: Int64,
-                    totalBytesWritten written: Int64, totalBytesExpectedToWrite expected: Int64) {
-        if expected > 0 { progress(Double(written) / Double(expected)) }
-    }
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo file: URL) {
-        do { try FileManager.default.moveItem(at: file, to: target) } catch { moveError = error }
-    }
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if let error = error ?? moveError { done?.resume(throwing: error) }
-        else if let reply = task.response { done?.resume(returning: reply) }
-        else { done?.resume(throwing: URLError(.badServerResponse)) }
-        done = nil
+    private func load(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        let result = try await URLSession.shared.data(for: request)
+        guard (result.1 as? HTTPURLResponse)?.statusCode == 200 else { throw Self.failure }
+        return result
     }
 }

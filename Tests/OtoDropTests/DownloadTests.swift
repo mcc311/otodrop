@@ -5,14 +5,12 @@ import XCTest
 @MainActor
 final class DownloadTests: XCTestCase {
     private func store(_ script: String) throws -> (DownloadStore, YtDlp) {
-        let folder = try temporaryFolder(self)
-        try writeScript(script, to: folder.appendingPathComponent("yt-dlp"))
-        let ytDlp = YtDlp(ToolLocator(support: folder, directories: [folder.path, "/usr/bin", "/bin"]))
-        return (DownloadStore(ytDlp: ytDlp, folder: folder), ytDlp)
+        let ytDlp = YtDlp(tools: try fakeTools(self, python: script)), folder = try temporaryFolder(self)
+        return (DownloadStore(ytDlp: ytDlp, folder: { folder }), ytDlp)
     }
 
     func testSuccess() async throws {
-        let (store, ytDlp) = try store("echo '@T New title'; echo '@P 50% none'; echo '@C'; echo '@F /tmp/a.mp3'")
+        let (store, _) = try store("echo '@T New title'; echo '@P 50% none'; echo '@C'; echo '@F /tmp/a.mp3'")
         store.start(.sample(), DownloadOptions())
         XCTAssertEqual(store.activeCount, 1)
         await eventually { store.activeCount == 0 }
@@ -20,7 +18,6 @@ final class DownloadTests: XCTestCase {
         XCTAssertEqual(job.state, .done)
         XCTAssertEqual([job.title, job.file], ["New title", "/tmp/a.mp3"])
         XCTAssertEqual(job.progress, 1)
-        XCTAssertFalse(ytDlp.busy)
     }
 
     func testFailureShowsTheReasonAndCanBeRetried() async throws {
@@ -34,15 +31,35 @@ final class DownloadTests: XCTestCase {
         XCTAssertEqual(store.jobs[0].state, .failed("Video unavailable"))
     }
 
+    func testUsesTheChosenFolderAndNeverCreatesAMissingOne() async throws {
+        let first = try temporaryFolder(self).appendingPathComponent("My Music"), missing = first.appendingPathComponent("Unplugged drive")
+        try FileManager.default.createDirectory(at: first, withIntermediateDirectories: true)
+        var folder = missing
+        // Prints the folder that yt-dlp was told to use
+        let script = "while [ \"$1\" != -P ]; do shift; done; echo \"@F $2/a.mp3\""
+        let store = DownloadStore(ytDlp: YtDlp(tools: try fakeTools(self, python: script)), folder: { folder })
+        store.start(.sample(), DownloadOptions())
+        await eventually { store.activeCount == 0 }
+        guard case .failed(let message) = store.jobs[0].state else { return XCTFail("\(store.jobs[0].state)") }
+        XCTAssertTrue(message.contains("Unplugged drive"))
+        XCTAssertFalse(missing.isExistingFolder)
+        folder = first
+        store.retry(store.jobs[0])
+        await eventually { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs[0].file, first.path + "/a.mp3")
+    }
+
     func testCancelStopsTheProcess() async throws {
-        let (store, ytDlp) = try store("echo '@P 10% none'; exec sleep 30")
+        let marker = try temporaryFolder(self).appendingPathComponent("pid")
+        let (store, _) = try store("echo $$ > '\(marker.path)'; echo '@P 10% none'; exec sleep 30")
         store.start(.sample(), DownloadOptions())
         await eventually { store.jobs[0].progress > 0 }
-        XCTAssertTrue(ytDlp.busy)
+        let process = try XCTUnwrap(Int32(String(contentsOf: marker, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
+        XCTAssertEqual(kill(process, 0), 0, "running")
         store.cancel(store.jobs[0])
         await eventually { store.activeCount == 0 }
         XCTAssertEqual(store.activeCount, 0)
-        XCTAssertFalse(ytDlp.busy)
+        XCTAssertEqual(kill(process, 0), -1, "stopped")
         XCTAssertEqual(store.jobs[0].state, .cancelled)
         store.clearFinished()
         XCTAssertTrue(store.jobs.isEmpty)
@@ -67,13 +84,14 @@ final class DownloadTests: XCTestCase {
     }
 
     func testRemovesOnlyItsOwnLeftovers() throws {
-        let temporary = try temporaryFolder(self), support = try temporaryFolder(self), fm = FileManager.default
-        for item in [temporary.appendingPathComponent("otodrop-1"), temporary.appendingPathComponent("other"), support.appendingPathComponent("staging-1"), support.appendingPathComponent("yt-dlp")] {
-            try fm.createDirectory(at: item, withIntermediateDirectories: true)
-        }
-        Leftovers.remove(support: support, temporary: temporary)
+        let temporary = try temporaryFolder(self), tools = try fakeTools(self, python: ""), fm = FileManager.default
+        for name in ["otodrop-1", "other"] { try writeScript("", to: temporary.appendingPathComponent(name)) }
+        for name in ["staging-1", "yt-dlp", "deno", "yt-dlp-2", "yt-dlp-10", "other"] { try writeScript("", to: tools.updates.appendingPathComponent(name)) }
+        XCTAssertEqual(tools.ytDlp?.version, "10")
+        Leftovers.remove(tools: tools, temporary: temporary)
         XCTAssertEqual(try fm.contentsOfDirectory(atPath: temporary.path), ["other"])
-        XCTAssertEqual(try fm.contentsOfDirectory(atPath: support.path), ["yt-dlp"])
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: tools.updates.path).sorted(), ["other", "yt-dlp-10"])
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: tools.bundled.path).sorted(), ["python", "yt-dlp-1"], "the app itself is never changed")
     }
 }
 
@@ -89,21 +107,19 @@ final class PanelModelTests: XCTestCase {
         }
     }
     private let loader = FakeLoader()
-    private func model(clipboard: String? = nil) throws -> PanelModel {
-        let folder = try temporaryFolder(self)
-        for tool in ToolLocator.required { try writeScript("", to: folder.appendingPathComponent(tool)) }
-        return PanelModel(locator: ToolLocator(support: folder, directories: [folder.path]), loader: loader, clipboard: { clipboard })
+    private func model(clipboard: String? = nil) -> PanelModel {
+        PanelModel(loader: loader, clipboard: { clipboard })
     }
 
     func testTypingFetchesOnlyOnce() async throws {
-        let model = try model()
+        let model = model()
         for link in ["https://youtu.be/a", "https://youtu.be/ab", "https://youtu.be/abc"] { model.text = link }
         await eventually { model.preview != nil }
         XCTAssertEqual(loader.asked, ["https://youtu.be/abc"])
     }
 
     func testAnOlderFetchNeverReplacesANewerOne() async throws {
-        let model = try model()
+        let model = model()
         model.text = "https://youtu.be/slow"
         await eventually { !self.loader.asked.isEmpty }
         model.text = "https://youtu.be/new"
@@ -113,7 +129,7 @@ final class PanelModelTests: XCTestCase {
     }
 
     func testShowsErrorsAndClears() async throws {
-        let model = try model()
+        let model = model()
         model.text = "https://youtu.be/bad"
         await eventually { if case .failed = model.fetch { return true }; return false }
         guard case .failed("Bad video") = model.fetch else { return XCTFail("\(model.fetch)") }
@@ -122,11 +138,11 @@ final class PanelModelTests: XCTestCase {
     }
 
     func testUsesTheClipboardOncePerLink() throws {
-        let model = try model(clipboard: "https://youtu.be/clip")
+        let model = model(clipboard: "https://youtu.be/clip")
         model.refresh(); XCTAssertEqual(model.text, "https://youtu.be/clip")
         model.text = ""
         model.refresh(); XCTAssertEqual(model.text, "", "a link that was cleared doesn't come back")
-        let other = try self.model(clipboard: "my password")
+        let other = self.model(clipboard: "my password")
         other.refresh(); XCTAssertEqual(other.text, "")
     }
 }

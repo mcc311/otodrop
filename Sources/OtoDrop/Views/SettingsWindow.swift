@@ -4,13 +4,13 @@ import SwiftUI
 @MainActor
 final class SettingsWindow {
     private let preferences: Preferences
-    private let toolbox: Toolbox
+    private let updater: YtDlpUpdater
     private var titleUpdates: AnyCancellable?
     private lazy var window = makeWindow()
 
-    init(preferences: Preferences, toolbox: Toolbox) {
+    init(preferences: Preferences, updater: YtDlpUpdater) {
         self.preferences = preferences
-        self.toolbox = toolbox
+        self.updater = updater
     }
 
     func show() {
@@ -20,7 +20,7 @@ final class SettingsWindow {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(preferences: preferences, toolbox: toolbox)))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(preferences: preferences, updater: updater)))
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         // The new language is in effect only after the change, so read it on the next turn

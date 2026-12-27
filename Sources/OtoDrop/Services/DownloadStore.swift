@@ -5,12 +5,14 @@ import Foundation
 final class DownloadStore: ObservableObject {
     @Published var jobs: [DownloadJob] = []
     @Published var activeCount = 0
-    let folder: URL
+    /// Asked at the start of each download, so a changed setting applies right away
+    private let currentFolder: () -> URL
+    var folder: URL { currentFolder() }
     private let ytDlp: YtDlp
 
-    init(ytDlp: YtDlp, folder: URL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]) {
+    init(ytDlp: YtDlp, folder: @escaping () -> URL) {
         self.ytDlp = ytDlp
-        self.folder = folder
+        currentFolder = folder
     }
 
     /// reuseInfo: reuse what the preview fetched; a retry fetches it again
@@ -37,6 +39,12 @@ final class DownloadStore: ObservableObject {
     func stopAll() { jobs.filter(\.active).forEach(cancel) }
 
     private func run(_ job: DownloadJob, reuseInfo: Bool) async {
+        let folder = folder
+        // yt-dlp would create the folder, for example in place of a drive that isn't connected
+        guard folder.isExistingFolder else {
+            job.state = .failed(L("The folder “%@” can’t be found. Choose another one in Settings.", folder.lastPathComponent))
+            return
+        }
         let temporary = Leftovers.newDownloadFolder()
         defer { try? FileManager.default.removeItem(at: temporary) }
         let info = reuseInfo ? save(job.preview.info, in: temporary) : nil
@@ -64,5 +72,12 @@ final class DownloadStore: ObservableObject {
             try info.write(to: file)
             return file
         } catch { return nil }
+    }
+}
+
+extension URL {
+    var isExistingFolder: Bool {
+        var isFolder: ObjCBool = false
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) && isFolder.boolValue
     }
 }

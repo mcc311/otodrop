@@ -3,13 +3,13 @@ import Foundation
 /// The arguments for each way OtoDrop runs yt-dlp
 enum YtDlpCommand {
     static func preview(_ url: String) -> [String] {
-        ["--ignore-config", "--no-playlist", "--playlist-items", "1", "--no-warnings",
+        ["--no-playlist", "--playlist-items", "1", "--no-warnings",
          "--socket-timeout", "15", "--encoding", "utf-8", "-J", "--", url]
     }
 
     /// `info` is the file with what the preview already fetched, if it can be reused
     static func download(_ url: String, _ options: DownloadOptions, to folder: URL, temporary: URL, info: URL?) -> [String] {
-        ["--ignore-config", "--no-playlist", "--encoding", "utf-8",
+        ["--no-playlist", "--encoding", "utf-8",
          "--force-overwrites", "--embed-metadata", "--embed-thumbnail",
          "--no-simulate", "--progress", "--newline"]
             + YtDlpEvent.arguments

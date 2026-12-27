@@ -7,20 +7,20 @@ final class AppServices {
 
     let preferences = Preferences()
     let downloads: DownloadStore
-    let toolbox: Toolbox
+    let updater: YtDlpUpdater
     let panel: PanelModel
     let settings: SettingsWindow
-    private let locator = ToolLocator.standard
+    private let tools = Tools.standard
 
     private init() {
-        let ytDlp = YtDlp(locator)
-        downloads = DownloadStore(ytDlp: ytDlp)
-        toolbox = Toolbox(locator: locator, installer: ToolInstaller(locator: locator, releases: GitHubReleases(), isBusy: { ytDlp.busy }))
-        panel = PanelModel(locator: locator, loader: PreviewLoader(ytDlp: ytDlp))
-        settings = SettingsWindow(preferences: preferences, toolbox: toolbox)
+        let ytDlp = YtDlp(tools: tools)
+        downloads = DownloadStore(ytDlp: ytDlp, folder: { [preferences] in preferences.folder })
+        updater = YtDlpUpdater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"))
+        panel = PanelModel(loader: PreviewLoader(ytDlp: ytDlp))
+        settings = SettingsWindow(preferences: preferences, updater: updater)
     }
 
-    func removeLeftovers() { Leftovers.remove(support: locator.support) }
+    func removeLeftovers() { Leftovers.remove(tools: tools) }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -36,7 +36,7 @@ struct OtoDropApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            Panel(downloads: downloads, model: services.panel, preferences: services.preferences, toolbox: services.toolbox) {
+            Panel(downloads: downloads, model: services.panel, preferences: services.preferences, updater: services.updater) {
                 services.settings.show()
             }
         } label: {

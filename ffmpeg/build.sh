@@ -8,7 +8,7 @@ FFMPEG_SHA=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 LAME=4.1
 LAME_SHA=9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11
 JOBS=$(( $(sysctl -n hw.ncpu) / 2 ))
-mkdir -p src out licenses
+mkdir -p src out
 WORK="$(mktemp -d)"   # ffmpeg can't be built in a path with spaces
 trap 'rm -rf "$WORK"' EXIT
 
@@ -54,6 +54,6 @@ for T in ffmpeg ffprobe; do
   lipo -create "$WORK/arm64/ffmpeg-$FFMPEG/$T" "$WORK/x86_64/ffmpeg-$FFMPEG/$T" -output "out/$T"
   strip -x "out/$T"
 done
-cp "$WORK/arm64/ffmpeg-$FFMPEG/COPYING.LGPLv2.1" licenses/FFmpeg-LGPL-2.1.txt
-cp "$WORK/arm64/lame-$LAME/COPYING" licenses/LAME-LGPL-2.0.txt
+cp "$WORK/arm64/ffmpeg-$FFMPEG/COPYING.LGPLv2.1" ../tools/licenses/FFmpeg-LGPL-2.1.txt
+cp "$WORK/arm64/lame-$LAME/COPYING" ../tools/licenses/LAME-LGPL-2.0.txt
 ls -l out

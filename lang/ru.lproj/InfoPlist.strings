@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "Сохраняет скачанные файлы в папку «Загрузки».";
+"NSDesktopFolderUsageDescription" = "Сохраняет скачанные файлы в выбранную папку.";
+"NSDocumentsFolderUsageDescription" = "Сохраняет скачанные файлы в выбранную папку.";
+"NSRemovableVolumesUsageDescription" = "Сохраняет скачанные файлы в выбранную папку.";
+"NSNetworkVolumesUsageDescription" = "Сохраняет скачанные файлы в выбранную папку.";

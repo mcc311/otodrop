@@ -2,17 +2,17 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var preferences: Preferences
-    let toolbox: Toolbox
+    @ObservedObject var updater: YtDlpUpdater
     @StateObject private var login = LoginItem()
 
     var body: some View {
         Form {
             downloads
             general
-            if toolbox.managesYtDlp { ToolSettings(toolbox: toolbox) }
+            downloadTool
         }
         .formStyle(.grouped)
-        .frame(width: 400, height: toolbox.managesYtDlp ? 420 : 330)
+        .frame(width: 400, height: 470)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in login.refresh() }
     }
 
@@ -34,7 +34,30 @@ struct SettingsView: View {
                     ForEach(DownloadOptions.qualities, id: \.self) { Text(DownloadOptions.name(ofQuality: $0)).tag($0) }
                 }
             }
+            saveLocation
         }
+    }
+
+    @ViewBuilder private var saveLocation: some View {
+        LabeledContent(L("Save to")) {
+            HStack {
+                Text(FileManager.default.displayName(atPath: preferences.folder.path))
+                    .lineLimit(1).truncationMode(.middle).help(preferences.folder.path)
+                Button(L("Choose…"), action: chooseFolder)
+            }
+        }
+        if !preferences.folder.isExistingFolder {
+            Text(L("This folder can’t be found. Choose another one.")).font(.caption).foregroundStyle(.orange)
+        }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.directoryURL = preferences.folder
+        if panel.runModal() == .OK, let folder = panel.url { preferences.folder = folder }
     }
 
     private var general: some View {
@@ -49,23 +72,18 @@ struct SettingsView: View {
             if let note = login.note { Text(note).font(.caption).foregroundStyle(.orange) }
         }
     }
-}
 
-/// Only for the copies OtoDrop manages itself
-private struct ToolSettings: View {
-    @ObservedObject var toolbox: Toolbox
-
-    var body: some View {
+    private var downloadTool: some View {
         Section(L("Download Tools")) {
-            LabeledContent("yt-dlp \(toolbox.ytDlpVersion)") {
+            LabeledContent("yt-dlp \(updater.version)") {
                 HStack {
-                    switch toolbox.state {
+                    switch updater.state {
                     case .working: Text(L("Updating…")).foregroundStyle(.secondary)
                     case .upToDate: Text(L("Up to date")).foregroundStyle(.secondary)
                     case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
                     case .idle: EmptyView()
                     }
-                    Button(L("Check for Updates")) { Task { await toolbox.update() } }.disabled(toolbox.working)
+                    Button(L("Check for Updates")) { Task { await updater.update() } }.disabled(updater.state == .working)
                 }
             }
         }

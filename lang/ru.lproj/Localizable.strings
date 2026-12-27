@@ -31,7 +31,6 @@
 "Open at login" = "Открывать при входе";
 "OtoDrop Settings" = "Настройки OtoDrop";
 "Settings…" = "Настройки…";
-"Open Downloads Folder" = "Открыть папку «Загрузки»";
 "Clear Finished Downloads" = "Очистить завершённые загрузки";
 "Quit OtoDrop" = "Завершить OtoDrop";
 "Menu" = "Меню";
@@ -41,11 +40,13 @@
 "Reading video information…" = "Получение информации о видео…";
 "Language" = "Язык";
 "System Default" = "Как в системе";
-"Before first use, OtoDrop needs to download yt-dlp and Deno from their official sites, about %d MB. You only do this once." = "Перед первым использованием OtoDrop нужно скачать yt-dlp и Deno с официальных сайтов (около %d МБ). Это делается один раз.";
-"Set Up" = "Подготовить";
-"Setting up… %d%%" = "Подготовка… %d %%";
 "The download failed or was damaged. Try again." = "Загрузка не удалась или файл повреждён. Повторите попытку.";
 "Download Tools" = "Инструменты загрузки";
 "Check for Updates" = "Проверить обновления";
 "Updating…" = "Обновление…";
 "Up to date" = "Последняя версия";
+"Open Download Folder" = "Открыть папку загрузок";
+"Save to" = "Сохранять в";
+"Choose…" = "Выбрать…";
+"This folder can’t be found. Choose another one." = "Эта папка не найдена. Выберите другую.";
+"The folder “%@” can’t be found. Choose another one in Settings." = "Папка «%@» не найдена. Выберите другую в настройках.";

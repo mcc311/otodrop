@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "Enregistre vos fichiers dans le dossier Téléchargements.";
+"NSDesktopFolderUsageDescription" = "Enregistre vos fichiers dans le dossier que vous avez choisi.";
+"NSDocumentsFolderUsageDescription" = "Enregistre vos fichiers dans le dossier que vous avez choisi.";
+"NSRemovableVolumesUsageDescription" = "Enregistre vos fichiers dans le dossier que vous avez choisi.";
+"NSNetworkVolumesUsageDescription" = "Enregistre vos fichiers dans le dossier que vous avez choisi.";

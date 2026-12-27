@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "Speichert deine Downloads im Ordner „Downloads“.";
+"NSDesktopFolderUsageDescription" = "Speichert deine Downloads im ausgewählten Ordner.";
+"NSDocumentsFolderUsageDescription" = "Speichert deine Downloads im ausgewählten Ordner.";
+"NSRemovableVolumesUsageDescription" = "Speichert deine Downloads im ausgewählten Ordner.";
+"NSNetworkVolumesUsageDescription" = "Speichert deine Downloads im ausgewählten Ordner.";

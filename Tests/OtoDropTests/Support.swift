@@ -17,6 +17,15 @@ func writeScript(_ body: String, to file: URL) throws {
     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
 }
 
+/// Stand-ins for the bundled programs. The script replaces Python, and gets the path of yt-dlp as "$4".
+func fakeTools(_ test: XCTestCase, python script: String) throws -> Tools {
+    let folder = try temporaryFolder(test)
+    let tools = Tools(bundled: folder.appendingPathComponent("tools"), updates: folder.appendingPathComponent("Application Support"))
+    try writeScript(script, to: tools.bundled.appendingPathComponent("python/bin/python3"))
+    try writeScript("echo 1", to: tools.bundled.appendingPathComponent(Tools.fileName(ofYtDlp: "1")))
+    return tools
+}
+
 func freshDefaults(_ test: XCTestCase) -> UserDefaults {
     let name = "OtoDropTests-" + UUID().uuidString
     test.addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: name) }

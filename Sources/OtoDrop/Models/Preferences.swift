@@ -10,6 +10,8 @@ final class Preferences: ObservableObject {
             Localization.language = language
         }
     }
+    /// Where finished files go
+    @Published var folder: URL { didSet { defaults.set(folder.path, forKey: "folder") } }
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -20,6 +22,8 @@ final class Preferences: ObservableObject {
         if let quality = defaults.string(forKey: "quality"), DownloadOptions.qualities.contains(quality) { saved.quality = quality }
         options = saved
         language = defaults.string(forKey: "language") ?? ""
+        folder = defaults.string(forKey: "folder").map { URL(fileURLWithPath: $0) }
+            ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
         Localization.language = language
     }
 

@@ -1,1 +1,5 @@
 "NSDownloadsFolderUsageDescription" = "Salva seus downloads na pasta Downloads.";
+"NSDesktopFolderUsageDescription" = "Salva seus downloads na pasta que você escolheu.";
+"NSDocumentsFolderUsageDescription" = "Salva seus downloads na pasta que você escolheu.";
+"NSRemovableVolumesUsageDescription" = "Salva seus downloads na pasta que você escolheu.";
+"NSNetworkVolumesUsageDescription" = "Salva seus downloads na pasta que você escolheu.";
