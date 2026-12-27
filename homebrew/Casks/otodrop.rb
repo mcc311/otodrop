@@ -1,14 +1,12 @@
 cask "otodrop" do
-  version "1.1.0"
-  sha256 "595ee4545220f28afa1d85113609469e273b2d8ff200e88317e0647b9cb8f50f"
+  version "1.2.0"
+  sha256 "56669d7bef49cf95aa144bb985b6148ce99fe70b60781c446e97629ba4dfd920"
 
   url "https://github.com/mcc311/otodrop/releases/download/v#{version}/OtoDrop.dmg"
   name "OtoDrop"
   desc "Menu bar app that saves online videos as MP3 or MP4"
-  homepage "https://github.com/mcc311/otodrop"
+  homepage "https://otodrop.mcc311.me/"
 
-  depends_on formula: "deno"
-  depends_on formula: "yt-dlp"
   depends_on macos: :sonoma
 
   app "OtoDrop.app"
