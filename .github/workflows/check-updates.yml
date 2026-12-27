@@ -1,0 +1,28 @@
+# Opens an issue when a tool that ships inside the app has a newer version. Never changes or publishes anything.
+name: Check bundled tools
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Newer versions of the bundled tools
+        run: |
+          UPDATES="$(tools/check-updates.sh)"
+          if [ -z "$UPDATES" ]; then echo "Everything is up to date"; exit; fi
+          echo "$UPDATES"
+          BODY="$(printf '%s\n\nUpdate if there is a security fix or yt-dlp needs it.' "$UPDATES")"
+          ISSUE="$(gh issue list --state open --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")"
+          if [ -n "$ISSUE" ]; then gh issue edit "$ISSUE" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
