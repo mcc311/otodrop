@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OtoDrop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A free macOS menu bar app that saves YouTube videos as MP3 or MP4.">
+<meta property="og:title" content="OtoDrop">
+<meta property="og:description" content="A free macOS menu bar app that saves YouTube videos as MP3 or MP4.">
+<meta property="og:image" content="https://otodrop.mcc311.me/screenshot.png">
+<link rel="canonical" href="https://otodrop.mcc311.me/">
+<link rel="alternate" hreflang="en" href="https://otodrop.mcc311.me/">
+<link rel="alternate" hreflang="zh-Hant" href="https://otodrop.mcc311.me/zh-Hant/">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="menubar"><div class="wrap"><b>OtoDrop</b><a href="zh-Hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a><a href="https://github.com/mcc311/otodrop">GitHub</a>
+    <span class="icon"><svg width="20" height="22" viewBox="-18 -4 50 60" aria-hidden="true"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></svg></span></div></div>
+  <svg class="falling" viewBox="0 0 700 600" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><g opacity="0.16"><g transform="translate(70 80) scale(2.2)"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></g></g><g opacity="0.2"><g transform="translate(520 250) scale(1.5)"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></g></g><g opacity="0.12"><g transform="translate(330 470) scale(2.8)"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></g></g></svg>
+  <div class="main">
+    <div class="copy">
+      <img src="icon.png" width="104" height="104" alt="">
+      <h1>Paste a link, and the music drops onto your Mac</h1>
+      <p>OtoDrop is a small, free app that lives in your menu bar and saves YouTube videos as MP3 or MP4.</p>
+      <a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">Download for Mac</a>
+      <p class="small">Free. For macOS 14 or later, on Apple silicon and Intel.</p>
+    </div>
+    <img class="panel" src="panel.png" width="680" height="1017" alt="The OtoDrop panel with a video preview, a download button and two downloads">
+  </div>
+</header>
+<main>
+<section class="band steps"><div class="wrap"><h2>Three steps, no window to manage</h2><ol><li><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="26" width="56" height="22" rx="11" fill="#fff" stroke="#d42a5c" stroke-width="4"/><path d="M20 37h22" stroke="#7d1a5e" stroke-width="5" stroke-linecap="round"/><path d="M46 40l16 7-7 3-3 7z" fill="#7d1a5e"/></svg><div><h3>Copy a link</h3><p>Copy the address of a YouTube video, then click the note in your menu bar.</p></div></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="14" width="56" height="36" rx="6" fill="#d42a5c"/><circle cx="26" cy="27" r="5" fill="#ffe9e4"/><path d="M14 46l16-13 9 7 9-10 12 16z" fill="#ffb49b"/><path d="M12 60h38" stroke="#7d1a5e" stroke-width="5" stroke-linecap="round"/></svg><div><h3>Check the preview</h3><p>OtoDrop fills in the link and shows the cover, title and length.</p></div></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 10v32M22 30l14 14 14-14" fill="none" stroke="#d42a5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 60h48" stroke="#7d1a5e" stroke-width="7" stroke-linecap="round"/></svg><div><h3>Click Download</h3><p>The file arrives in your Downloads folder with its cover and title included.</p></div></li></ol></div></section>
+<section class="band"><div class="wrap"><h2>Small, but it covers the details</h2><div class="features"><div><h3>Audio or video</h3><p>MP3 up to 320 kbps, or MP4 from 480p to the highest resolution the video has.</p></div><div><h3>Speaks 11 languages</h3><p>English, Chinese (Traditional and Simplified), Japanese, Korean, Spanish, French, German, Italian, Portuguese and Russian.</p></div><div><h3>Private</h3><p>No account, ads or tracking. The clipboard is read only when you open the panel, and only YouTube links are used.</p></div><div><h3>Open source</h3><p>The code is public under the MIT License, and the app is signed and notarized by Apple’s service.</p></div></div></div></section>
+<section class="band install" id="install"><div class="wrap">
+  <div><h2>Install</h2><ol><li>Open the downloaded file and drag OtoDrop into Applications.</li><li>Open OtoDrop, then click the note icon in the menu bar.</li><li>Click <b>Set Up</b> and wait for it to finish. It downloads yt-dlp and Deno from their official sites, about 90 MB, once.</li></ol><a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">Download for Mac</a></div>
+  <div><h2>Prefer Homebrew?</h2><p>This installs the download tools too, so there is nothing to set up.</p><pre><code>brew install --cask mcc311/tap/otodrop</code></pre></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+  <nav><a href="https://github.com/mcc311/otodrop">Source code</a><a href="https://github.com/mcc311/otodrop/releases">All versions</a><a href="https://github.com/mcc311/otodrop/issues">Report a problem</a></nav>
+  <p>OtoDrop is not affiliated with or endorsed by YouTube or Google. Download only content you own or have permission to use, and follow the site’s terms of service and your local laws.</p>
+  <p>The video shown is <a href="https://peach.blender.org">Big Buck Bunny</a>, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+</div></footer>
+</body>
+</html>

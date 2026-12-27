@@ -1,3 +1,7 @@
 OtoDrop.app/
 dist/
 .DS_Store
+ffmpeg/src/
+ffmpeg/out/
+.build/
+ffmpeg/work/

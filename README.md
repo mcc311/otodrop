@@ -1,56 +1,79 @@
-<img src="icon/icon.png" width="96" alt="OtoDrop 圖示">
+<img src="icon/icon.png" width="96" alt="OtoDrop icon">
 
 # OtoDrop
 
-貼上網址，音樂就落到你的 Mac。
+English | [繁體中文](README.zh-Hant.md)
 
-OtoDrop 是 macOS 選單列小工具，可以把 YouTube 影片存成 MP3 或 MP4。介面目前只有繁體中文。
+Paste a link, and the music drops onto your Mac.
 
-*A macOS menu bar app that saves YouTube videos as MP3 or MP4. The interface is in Traditional Chinese only.*
+OtoDrop is a macOS menu bar app that saves YouTube videos as MP3 or MP4. See the [website](https://otodrop.mcc311.me/) for a quick tour.
 
-## 安裝
+![OtoDrop showing a video preview, two downloads and the settings window](docs/screenshot.png)
+
+## Install
+
+1. Download [OtoDrop.dmg](https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg).
+2. Open it and drag OtoDrop into Applications.
+3. Open OtoDrop. A note icon appears in the menu bar. Click it, then click **Set Up** and wait for it to finish.
+
+Setup downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Deno](https://deno.com) from their official releases (about 90 MB). It happens only once.
+
+Requires macOS 14 or later, on Apple silicon or Intel.
+
+**Prefer Homebrew?** This also installs `yt-dlp` and `deno`, so there is nothing to set up:
 
 ```bash
 brew install --cask mcc311/tap/otodrop
 ```
 
-需要 macOS 14 以上，Apple 晶片和 Intel 都支援。Homebrew 會一併安裝 `yt-dlp`、`ffmpeg` 和 `deno`。
+## Use
 
-## 使用
+1. Copy a YouTube link, then click the note icon in the menu bar.
+2. Check the cover and title, then click **Download**.
+3. The file is saved to your Downloads folder.
 
-1. 複製 YouTube 網址，點選單列上的音符圖示。
-2. 確認封面和標題後，按「下載」。
-3. 檔案會存到「下載」資料夾。
+To change the format, resolution or quality, or to open OtoDrop at login, choose **Settings…** from the menu at the top right of the panel.
 
-格式、解析度、音質和開機時自動啟動，都在右上角選單的「設定…」裡。
+OtoDrop is available in English, Traditional and Simplified Chinese, Japanese, Korean, Spanish, French, German, Italian, Brazilian Portuguese and Russian. It follows your system language, or you can choose one in **Settings…**.
 
-**突然不能下載？** 通常是 YouTube 改版，更新 yt-dlp 就會好：
+**Downloads suddenly failing?** YouTube has probably changed something, and a newer yt-dlp usually fixes it. OtoDrop checks for one every day; to check now, click **Check for Updates** in Settings. If you installed yt-dlp with Homebrew, run `brew upgrade yt-dlp` instead.
 
-```bash
-brew upgrade yt-dlp
-```
+## Privacy
 
-## 隱私
+- Opening the panel reads your clipboard. If it holds a YouTube link, OtoDrop fills it in and asks YouTube for the video's details. Anything else is ignored, and never stored or sent.
+- If OtoDrop set up yt-dlp itself, it checks GitHub once a day for a new version.
+- No data collection, ads or tracking.
 
-- 打開面板時會讀取剪貼簿。如果是 YouTube 網址，就自動帶入並向 YouTube 讀取影片資訊；其他內容不會使用，也不會儲存或傳送。
-- 不收集任何資料，也沒有廣告或追蹤。
+## Uninstall
 
-## 移除
+Quit OtoDrop, then drag it from Applications to the Trash. To remove the tools it downloaded too, delete `~/Library/Application Support/OtoDrop`.
+
+With Homebrew:
 
 ```bash
 brew uninstall --cask --zap otodrop
 ```
 
-## 自行編譯
+## Build from source
 
-需要 Xcode 或 Command Line Tools：
+Requires Xcode or the Command Line Tools:
 
 ```bash
 ./build.sh
 ```
 
-## 聲明
+The first build also compiles the small ffmpeg that ships inside the app.
 
-OtoDrop 與 YouTube、Google 無關，也未獲其認可。請只下載你擁有權利或已獲授權的內容，並遵守網站的服務條款及當地法律。
+Run the tests with `swift test` (requires Xcode). They don't need the network; add `OTODROP_LIVE=1` to try real downloads too.
 
-程式碼以 [MIT](LICENSE) 授權。下載與轉檔由 [yt-dlp](https://github.com/yt-dlp/yt-dlp)、[FFmpeg](https://ffmpeg.org) 和 [Deno](https://deno.com) 完成。
+To add a language, copy `lang/en.lproj` to `lang/<language>.lproj` and translate the text on the right-hand side.
+
+## Disclaimer
+
+OtoDrop is not affiliated with or endorsed by YouTube or Google. Download only content you own or have permission to use, and follow the site's terms of service and your local laws.
+
+The code is released under the [MIT License](LICENSE). Downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Deno](https://deno.com).
+
+The app includes unmodified [FFmpeg](https://ffmpeg.org) and [LAME](https://lame.sourceforge.io), licensed under the [LGPL](ffmpeg/licenses). Their source code is attached to each release, and [`ffmpeg/build.sh`](ffmpeg/build.sh) shows how they are built.
+
+The screenshot shows [Big Buck Bunny](https://peach.blender.org), © Blender Foundation, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

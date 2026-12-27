@@ -1,5 +1,7 @@
 import AppKit
-// 用法：makeicon <輸出.iconset>
+// Draws the app icon. From the project folder:
+//   swiftc icon/main.swift Sources/OtoDrop/Views/MenuBarIcon.swift -o /tmp/makeicon
+//   /tmp/makeicon /tmp/AppIcon.iconset && iconutil -c icns /tmp/AppIcon.iconset -o icon/AppIcon.icns
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
 try! FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -17,7 +19,7 @@ for pt in [16, 32, 128, 256, 512] { for scale in [1, 2] {
     c.addPath(shape); c.clip()
     c.drawLinearGradient(CGGradient(colorsSpace: space, colors: [rgb(0xFF8A5B), rgb(0xF0436A), rgb(0xB92B8A)] as CFArray, locations: [0, 0.5, 1])!,
                          start: CGPoint(x: 200, y: 924), end: CGPoint(x: 824, y: 100), options: [])
-    // 小尺寸線條加粗，避免糊掉
+    // Thicker lines at small sizes so they stay sharp
     strokeGlyph(c, in: px <= 32 ? CGRect(x: 172, y: 172, width: 680, height: 680) : CGRect(x: 222, y: 218, width: 590, height: 590), color: rgb(0xFFFFFF), width: px <= 32 ? 11 : 9.5)
     let rep = NSBitmapImageRep(cgImage: c.makeImage()!)
     try! rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent("icon_\(pt)x\(pt)\(scale == 2 ? "@2x" : "").png"))

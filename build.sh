@@ -1,23 +1,27 @@
 #!/bin/bash
-# 編譯 OtoDrop.app（Apple 晶片＋Intel）。設定 SIGN_ID 會用該憑證簽章，否則只做本機簽章。
+# Builds OtoDrop.app (Apple silicon + Intel). Signs with SIGN_ID if set, otherwise ad hoc for local use.
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION="$(cat VERSION)"
 APP="OtoDrop.app"
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
-swiftc -O -swift-version 5 -target arm64-apple-macosx14.0 main.swift glyph.swift -o "$TMP/arm64" & A=$!
-swiftc -O -swift-version 5 -target x86_64-apple-macosx14.0 main.swift glyph.swift -o "$TMP/x86_64" & X=$!
-wait $A; wait $X
+BINARIES=()
+for ARCH in arm64 x86_64; do
+  OPTIONS=(-c release --product OtoDrop --triple "$ARCH-apple-macosx14.0" --scratch-path ".build/$ARCH")
+  swift build "${OPTIONS[@]}"
+  BINARIES+=("$(swift build "${OPTIONS[@]}" --show-bin-path)/OtoDrop")
+done
+[ -x ffmpeg/out/ffmpeg ] && [ -x ffmpeg/out/ffprobe ] || ./ffmpeg/build.sh
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-lipo -create "$TMP/arm64" "$TMP/x86_64" -output "$APP/Contents/MacOS/OtoDrop"
-cp icon/AppIcon.icns "$APP/Contents/Resources/"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
+lipo -create "${BINARIES[@]}" -output "$APP/Contents/MacOS/OtoDrop"
+strip -S -x "$APP/Contents/MacOS/OtoDrop"   # drop debug info, which contains local paths
+cp ffmpeg/out/ffmpeg ffmpeg/out/ffprobe "$APP/Contents/Helpers/"
+cp -R ffmpeg/licenses icon/AppIcon.icns lang/*.lproj "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleDevelopmentRegion</key><string>zh-Hant</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleName</key><string>OtoDrop</string>
 <key>CFBundleDisplayName</key><string>OtoDrop</string>
 <key>CFBundleIdentifier</key><string>io.github.mcc311.otodrop</string>
@@ -28,13 +32,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleVersion</key><string>$VERSION</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
-<key>NSDownloadsFolderUsageDescription</key><string>將下載的檔案存到「下載」資料夾</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Saves your downloads to the Downloads folder.</string>
 </dict></plist>
 PLIST
-if [ -n "${SIGN_ID:-}" ]; then
-  codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$APP"
-else
-  codesign --force --sign - "$APP"
-fi
-codesign --verify --strict "$APP"
+SIGN=(--sign -)
+[ -z "${SIGN_ID:-}" ] || SIGN=(--options runtime --timestamp --sign "$SIGN_ID")
+codesign --force "${SIGN[@]}" "$APP/Contents/Helpers/ffmpeg" "$APP/Contents/Helpers/ffprobe"
+codesign --force "${SIGN[@]}" "$APP"
+codesign --verify --strict --deep "$APP"
 echo "Built $APP $VERSION"
