@@ -6,11 +6,11 @@
   "requirements": "Per macOS 14 o versioni successive, con chip Apple o Intel.",
   "panel": "Il pannello di OtoDrop con l’anteprima di un video, un pulsante per scaricare e due download",
   "use": "Come si usa",
-  "copy": "Copia un link",
+  "copy": "Copia",
   "copyText": "Copia un link di YouTube, poi fai clic sulla nota musicale nella barra dei menu.",
-  "check": "Controlla il video",
-  "checkText": "OtoDrop inserisce il link e ti mostra miniatura, titolo e durata.",
-  "save": "Scaricalo",
+  "paste": "Incolla",
+  "pasteText": "Guarda miniatura, titolo e durata per controllare che sia il video giusto.",
+  "save": "Scarica",
   "saveText": "Il file viene salvato nella cartella Download, o in quella che scegli tu, con miniatura e titolo.",
   "features": "Funzioni",
   "formats": "MP3 o MP4",
@@ -30,7 +30,9 @@
   "source": "Codice sorgente",
   "versions": "Tutte le versioni",
   "problem": "Segnala un problema",
+  "privacy": "Privacy",
   "disclaimer": "OtoDrop non è affiliata a YouTube o Google, né approvata da loro. Scarica solo contenuti che ti appartengono o che hai il permesso di usare, e rispetta i termini del sito e le leggi locali.",
   "video": "Il video nell’immagine è",
-  "language": "Lingua"
+  "language": "Lingua",
+  "applications": "Applicazioni"
 }

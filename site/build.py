@@ -27,6 +27,15 @@ DETECT = """<script>
 </script>"""
 
 
+def app_text(code):
+    """What the app itself says in this language, for the drawn panel"""
+    strings = dict(re.findall(r'^"(.+)" = "(.+)";$', (SITE.parent / f"lang/{code}.lproj/Localizable.strings").read_text(), re.M))
+    return {"appField": strings["Paste a YouTube link"], "appReading": strings["Reading video information…"],
+            "appButton": strings["Download %@"].replace("%@", "MP3 · " + strings["Best"]),
+            "appBest": strings["Best"], "appHighest": strings["Highest"],
+            "appProgress": strings["Downloading %d%%"].replace("%%", "%"), "appDone": strings["Done · %@"].replace("%@", "MP3")}
+
+
 def path(code): return "" if code == "en" else code + "/"
 
 
@@ -37,19 +46,24 @@ def build():
         text = json.loads((SITE / f"text/{code}.json").read_text())
         assert text.keys() == english.keys(), f"{code}: {text.keys() ^ english.keys()}"
         root = "" if code == "en" else "../"
-        values = {key: html.escape(value) for key, value in text.items()}
+        values = {key: html.escape(value) for key, value in (text | app_text(code)).items()}
         # "|" marks where a title without spaces may break
-        first, *rest = values["title"].split("|")
-        values["title"] = first + "".join(f'<span class="phrase">{part}</span>' for part in rest)
+        if "|" in values["title"]:
+            values["title"] = "".join(f'<span class="phrase">{part}</span>' for part in values["title"].split("|"))
+        # Chinese and Japanese may break after the comma, not inside a word
+        values["private"] = re.sub(r"^(.+?[，、])(.+)$", r'<span class="phrase">\1</span><span class="phrase">\2</span>', values["private"])
         own_screenshot = DOCS / f"screenshot.{code}.png"
         values |= {
+            "policy": "PRIVACY.zh-Hant.md" if code == "zh-Hant" else "PRIVACY.md",
+            "policyLanguage": "zh-Hant" if code == "zh-Hant" else "en",
             "code": code, "path": path(code), "root": root,
             "screenshot": own_screenshot.name if own_screenshot.exists() else "screenshot.png",
             "alternates": "\n".join(f'<link rel="alternate" hreflang="{c}" href="{ADDRESS}{path(c)}">' for c in NAMES)
                           + f'\n<link rel="alternate" hreflang="x-default" href="{ADDRESS}">',
             "detect": DETECT % json.dumps(list(NAMES)) if code == "en" else "",
+            # The download button in every language, this one first
+            "buttons": "".join(f'<span lang="{c}">{html.escape(app_text(c)["appButton"])}</span>' for c in sorted(NAMES, key=lambda c: c != code)),
             "options": "".join(f'<option lang="{c}" value="{root + path(c) or "./"}"{" selected" if c == code else ""}>{n}</option>' for c, n in NAMES.items()),
-            "links": "".join(f'<a href="{root + path(c) or "./"}" lang="{c}" hreflang="{c}">{n}</a>' for c, n in NAMES.items()),
         }
         page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
         target = DOCS / path(code) / "index.html"

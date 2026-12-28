@@ -1,0 +1,136 @@
+// Copy, paste, download: one swipe each. Everything is a function of time, so it also runs backwards.
+(() => {
+  const section = document.getElementById("steps")
+  if (!section || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  section.classList.add("live"); document.documentElement.classList.add("snap")
+  const $ = selector => section.querySelector(selector)
+  const stage = $(".stage"), desk = $(".desk"), words = $(".words"), steps = [...section.querySelectorAll("li")]
+  const bar = $(".bar"), note = $(".note"), browser = $(".browser"), selection = $(".link em"), app = $(".app"), hint = $(".hint"), url = $(".url")
+  const reading = $(".reading"), found = $(".found"), get = $(".get"), job = $(".job"), jobText = $(".job small"), file = $(".file"), pointer = $(".pointer")
+
+  // When things happen, on a scale of 0 to 9.4
+  const copied = 1.3, left = 1.5, opened = 3.1, pasted = 4.3, ready = 5.2, download = 5.9, clicked = 6.9, saved = 8.6, starts = [-1, opened, download, 99]
+
+  const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, x) => a + (b - a) * x
+  const ease = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x) }
+  const bump = (t, at) => clamp(1 - Math.abs(t - at) / .22)   // 1 when something is pressed
+  const pop = (t, a, b) => { const x = clamp((t - a) / (b - a)) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x }
+  const show = (element, alpha) => { element.style.opacity = alpha; element.style.visibility = alpha > 0 ? "visible" : "hidden" }
+
+  let W, H, tall, size, near, far, wordTop, firstTop
+  function measure() {
+    W = stage.clientWidth; H = stage.clientHeight
+    tall = W < 760 || W < H * .9; section.classList.toggle("tall", tall)
+    const linkWidth = 262
+    if (tall) {   // one word at a time, as large as the longest one allows
+      words.style.fontSize = "100px"
+      const widest = Math.max(...steps.map(step => (step.querySelector(".keys") || step.querySelector("h3")).getBoundingClientRect().right - step.getBoundingClientRect().left))
+      size = Math.min(W * .17, H * .085, 100 * (W - 56) / widest)
+    } else size = Math.min(W * .064, H * .125)
+    const edge = tall ? 28 : Math.max(W * .06, (W - 1240) / 2), top = tall ? .37 * H : 0
+    // A camera is a zoom, and the point of the desktop that belongs at a place on the screen
+    const camera = (zoom, x, y, screenX, screenY) => ({ zoom, x: x - (screenX - W / 2) / zoom, y: y - (screenY - H / 2) / zoom })
+    near = tall ? camera(W * .8 / linkWidth, 500, 86, W * .12, H * .53) : camera(W * .56 / linkWidth, 500, 86, edge, H * .32)
+    const zoom = tall ? Math.min(W * .92 / 340, (H - top - 16) / 412) : Math.min(W * .42 / 340, H * .92 / 412)
+    far = camera(zoom, 1014, 0, tall ? W / 2 : Math.min(W * .73, edge + 1240 * .74), top)
+    wordTop = tall ? H * .37 / 2 - size * .62 - 34 : H * .5 - size * 2.4; firstTop = tall ? wordTop : H * .56
+    words.style.fontSize = size + "px"; words.style.left = edge + "px"
+  }
+
+  function draw(t) {
+    const move = ease(t, left + .15, opened + .15), zoom = Math.exp(mix(Math.log(near.zoom), Math.log(far.zoom), move))
+    const along = Math.abs(near.zoom - far.zoom) < .001 ? move : (1 / zoom - 1 / near.zoom) / (1 / far.zoom - 1 / near.zoom)   // one even speed
+    desk.style.transform = `translate(${W / 2}px,${H / 2}px) scale(${zoom}) translate(${-mix(near.x, far.x, along)}px,${-mix(near.y, far.y, along)}px)`
+
+    words.style.transform = `translateY(${mix(firstTop, wordTop, ease(t, left + .15, opened - .1))}px)`
+    steps.forEach((step, index) => {
+      const [word, text, keys] = [step.querySelector("h3"), step.querySelector("p"), step.querySelector(".keys")]
+      const arrives = index ? ease(t, starts[index] - .12, starts[index] + .06) : 1, next = starts[index + 1]
+      const leaves = tall ? ease(t, next - .4, next - .12) : ease(t, next - .15, next + .1)   // it makes room, or turns grey
+      show(word, arrives * (tall ? 1 - leaves : 1)); word.style.transform = `translateY(${(1 - arrives) * .3 - (tall ? leaves * .3 : 0)}em)`
+      word.style.color = tall ? "" : `color-mix(in srgb, var(--ink), #d8bcc0 ${leaves * 100}%)`
+      show(text, (index ? ease(t, starts[index], starts[index] + .3) : 1) * (1 - ease(t, next - .35, next - .15)))
+      if (!keys) return
+      const at = [copied, pasted][index]
+      show(keys, ease(t, at - .75, at - .5) * (1 - ease(t, at + .35, at + .6)))
+      keys.style.setProperty("--rise", .22 * (1 - bump(t, at)) + "em")
+    })
+
+    const selected = ease(t, .25, 1.05)
+    selection.style.transform = `scaleX(${selected})`; selection.style.background = `color-mix(in srgb, #b3d6ff, #5aa5ff ${bump(t, copied) * 100}%)`
+    // First the whole screen is the web page, then the whole screen is the desktop: one is gone before the other comes
+    show(browser, 1 - ease(t, left + .15, left + .6)); show(bar, ease(t, left + .6, left + 1.05))
+    stage.style.background = `color-mix(in srgb, #fff, var(--blush) ${100 * ease(t, left + .2, left + 1)}%)`
+    note.style.background = `rgb(0 0 0 / ${.1 * ease(t, opened - .08, opened)})`
+
+    // The panel
+    show(app, ease(t, opened - .05, opened + .1)); app.style.transform = `scale(${mix(.92, 1, pop(t, opened - .05, opened + .4))})`
+    const empties = ease(t, clicked + .12, clicked + .4)
+    app.style.height = mix(mix(mix(80, 116, ease(t, pasted, pasted + .15)), 363, ease(t, ready - .1, ready + .3)), 160, empties) + "px"
+    const filled = t >= pasted && t < clicked + .2
+    show(url, filled ? 1 : 0); show(hint, filled ? 0 : 1)
+    show(reading, ease(t, pasted, pasted + .12) * (1 - ease(t, ready - .1, ready)))
+    reading.querySelector("i").style.transform = `translateX(${mix(-100, 234, ease(t, pasted, ready))}%)`
+    show(found, ease(t, ready - .05, ready + .2) * (1 - ease(t, clicked + .1, clicked + .25)))
+    get.style.filter = `brightness(${1 - .3 * bump(t, clicked)})`
+    show(job, ease(t, clicked + .25, clicked + .45))
+    const percent = Math.round(100 * clamp((t - clicked - .4) / (saved - clicked - .5))), done = t >= saved
+    job.querySelector("i").style.transform = `translateX(${percent - 100}%)`; job.querySelector(".track").style.display = done ? "none" : ""
+    const says = done ? jobText.dataset.done : jobText.dataset.progress.replace("%d", percent)
+    if (jobText.textContent !== says) jobText.textContent = says
+    const p = pop(t, saved, saved + .5); show(file, ease(t, saved, saved + .12)); file.style.transform = `translateY(${mix(-50, 0, p)}px) scale(${mix(.85, 1, p)})`
+
+    // The pointer: to the icon, to the field, to the button
+    const a = ease(t, left + .3, opened - .15), b = ease(t, opened + .2, pasted - .2), c = ease(t, download - .1, clicked - .3)
+    const x = mix(mix(mix(500 + 262 * selected, 862, a), 1040, b), 1034, c), y = mix(mix(mix(90, 18, a), 94, b), 373, c)
+    show(pointer, 1 - ease(t, clicked + .1, clicked + .3))
+    pointer.style.transform = `translate(${x}px,${y}px) scale(${(.8 + .2 * move) * (1 - .14 * (bump(t, opened) + bump(t, clicked)))})`
+  }
+
+  // One swipe is one step: the page stops at each of them (see "snap" in the styles), and the step plays by itself
+  const ends = [1.55, 5.5, 9.2]
+  let now = 0, last = 0, running = false
+  function target() {
+    const top = section.getBoundingClientRect().top
+    return top > H / 2 ? 0 : ends[Math.min(2, Math.max(0, Math.round(-top / H)))]
+  }
+  function frame(time) {
+    const goal = target(), seconds = Math.min(.05, (time - last) / 1000); last = time
+    // Backwards, or when someone is already a step ahead, it hurries
+    const speed = goal < now ? 5 : ends.filter(end => end > now + .01 && end <= goal).length > 1 ? 4 : 1.7
+    now = goal < now ? Math.max(goal, now - speed * seconds) : Math.min(goal, now + speed * seconds)
+    draw(now)
+    if (now !== goal) requestAnimationFrame(frame); else running = false
+  }
+  // Nothing is shown until the section before it has almost left the screen
+  function arrive() { desk.style.opacity = words.style.opacity = 1 - ease(section.getBoundingClientRect().top / H, .04, .3) }
+  function wake() { arrive(); if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
+  function reset() { measure(); arrive(); draw(now); wake() }
+  measure(); now = target(); reset()
+  addEventListener("scroll", wake, { passive: true, capture: true }); addEventListener("resize", reset)
+
+  // One notch of a mouse wheel is too short to reach the next page by itself, so it gets a push
+  const pages = document.body
+  let start, turned = 0, quiet
+  function turn(from, down) {
+    const stops = [...document.querySelectorAll(".page, .stop")].map(stop => stop.getBoundingClientRect().top + pages.scrollTop)
+    const next = down ? stops.find(top => top > from + 5) : stops.findLast(top => top < from - 5)
+    if (next !== undefined) pages.scrollTo({ top: next, behavior: "smooth" })
+  }
+  addEventListener("wheel", event => {
+    if (event.ctrlKey) return
+    if (!quiet) { start = pages.scrollTop; turned = 0 }
+    turned += event.deltaY; clearTimeout(quiet)
+    quiet = setTimeout(() => {
+      quiet = 0
+      if (Math.abs(turned) < 4 || Math.abs(pages.scrollTop - start) > H / 3) return
+      turn(start, turned > 0)
+    }, 90)
+  }, { passive: true })
+  addEventListener("keydown", event => {
+    if (event.target !== document.body || event.metaKey || event.ctrlKey || event.altKey) return
+    const down = ["PageDown", "ArrowDown"].includes(event.key) || event.key === " " && !event.shiftKey
+    if (!down && !["PageUp", "ArrowUp", " "].includes(event.key)) return
+    event.preventDefault(); if (!event.repeat) turn(pages.scrollTop, down)
+  })
+})()

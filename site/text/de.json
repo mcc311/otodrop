@@ -6,11 +6,11 @@
   "requirements": "Für macOS 14 oder neuer, auf Macs mit Apple Chip oder Intel-Prozessor.",
   "panel": "Das OtoDrop-Fenster mit Videovorschau, Schaltfläche zum Laden und zwei Downloads",
   "use": "So funktioniert’s",
-  "copy": "Link kopieren",
+  "copy": "Kopieren",
   "copyText": "Kopiere einen YouTube-Link und klicke dann auf die Note in der Menüleiste.",
-  "check": "Video prüfen",
-  "checkText": "OtoDrop setzt den Link ein und zeigt dir Vorschaubild, Titel und Länge.",
-  "save": "Video laden",
+  "paste": "Einfügen",
+  "pasteText": "An Vorschaubild, Titel und Länge siehst du, ob es das richtige Video ist.",
+  "save": "Laden",
   "saveText": "Die Datei landet mit Vorschaubild und Titel im Ordner „Downloads“ oder in einem Ordner deiner Wahl.",
   "features": "Funktionen",
   "formats": "MP3 oder MP4",
@@ -30,7 +30,9 @@
   "source": "Quellcode",
   "versions": "Alle Versionen",
   "problem": "Problem melden",
+  "privacy": "Datenschutz",
   "disclaimer": "OtoDrop steht in keiner Verbindung zu YouTube oder Google und wird von ihnen nicht unterstützt oder empfohlen. Lade nur Inhalte, die dir gehören oder die du nutzen darfst, und beachte die Nutzungsbedingungen der Website sowie die für dich geltenden Gesetze.",
   "video": "Gezeigtes Video:",
-  "language": "Sprache"
+  "language": "Sprache",
+  "applications": "Programme"
 }
