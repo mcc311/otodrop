@@ -77,15 +77,15 @@ struct SettingsView: View {
         LabeledContent("OtoDrop \(updater.appVersion)") {
             HStack {
                 switch updater.state {
-                case .working: Text(L("Updating…")).foregroundStyle(.secondary)
+                case .working, .installing: Text(L("Updating…")).foregroundStyle(.secondary)
                 case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
                 case .upToDate where updater.newAppVersion == nil: Text(L("Up to date")).foregroundStyle(.secondary)
                 case .upToDate, .idle: EmptyView()
                 }
                 if let version = updater.newAppVersion {
-                    Button(L("Download %@", version)) { NSWorkspace.shared.open(Updater.website) }.buttonStyle(.borderedProminent)
+                    UpdateButton(updater: updater, name: version).buttonStyle(.borderedProminent)
                 } else {
-                    Button(L("Check for Updates")) { Task { await updater.update() } }.disabled(updater.state == .working)
+                    Button(L("Check for Updates")) { Task { await updater.update() } }.disabled(updater.isBusy)
                 }
             }
         }

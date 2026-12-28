@@ -42,6 +42,19 @@ final class LiveTests: XCTestCase {
         } catch { XCTAssertTrue(error is UserError, "\(error)") }
     }
 
+    /// Updates a copy of the signed app at OTODROP_APP to the latest public version
+    func testReplacesASignedAppWithThePublicVersion() async throws {
+        guard let path = ProcessInfo.processInfo.environment["OTODROP_APP"] else { throw XCTSkip("needs OTODROP_APP") }
+        let app = try temporaryFolder(self).appendingPathComponent("OtoDrop.app"), releases = GitHubReleases(repository: "mcc311/otodrop")
+        try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: app)
+        let installer = AppInstaller(app: app), latest = try await releases.latestVersion()
+        XCTAssertTrue(installer.canInstall)
+        try await installer.install(try await releases.file("OtoDrop.dmg", version: latest), version: String(latest.dropFirst()))
+        let information = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist"))
+        XCTAssertEqual(information?["CFBundleShortVersionString"] as? String, String(latest.dropFirst()))
+        XCTAssertTrue(AppInstaller(app: app).canInstall, "still signed by the developer")
+    }
+
     private func probe(_ file: String?, with tools: URL) async throws -> String {
         let file = try XCTUnwrap(file), output = Pipe(), process = Process()
         process.executableURL = tools.appendingPathComponent("ffprobe")

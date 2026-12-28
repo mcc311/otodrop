@@ -44,17 +44,21 @@ final class ScreenshotTests: XCTestCase {
             running.progress = 0.62; done.state = .done
             store.jobs = [running, done]; store.activeCount = 1
             let left = await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {}))
+            try save(left, to: output.appendingPathComponent("panel.\(language).png"))   // for the website
             preferences.options.video = true
             let right = await draw(SettingsView(preferences: preferences, updater: updater))
             if ["zh-Hant", "de", "ru"].contains(language) {
                 preferences.folder = URL(fileURLWithPath: "/Volumes/A drive with quite a long name")
-                updater.newAppVersion = "1.10.0"
-                defer { updater.newAppVersion = nil }
+                updater.newAppVersion = "1.10.0"; updater.canInstall = true
+                defer { updater.newAppVersion = nil; updater.state = .idle }
                 try save(await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {})), to: output.appendingPathComponent("update.\(language).png"))
                 try save(await draw(HStack(spacing: 20) {
                     ForEach([false, true], id: \.self) { Image(nsImage: menuBarIcon(dot: $0)) }
                 }.padding(10)), to: output.appendingPathComponent("icon.png"))
                 try save(await draw(SettingsView(preferences: preferences, updater: updater)), to: output.appendingPathComponent("missing.\(language).png"))
+                updater.canInstall = false; updater.state = .failed(GitHubReleases.failure.message)
+                try save(compose(await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {})),
+                                 await draw(SettingsView(preferences: preferences, updater: updater))), to: output.appendingPathComponent("failed.\(language).png"))
             }
             try save(compose(left, right), to: output.appendingPathComponent(language == "en" ? "screenshot.png" : "screenshot.\(language).png"))
         }

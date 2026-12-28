@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{code}}">
+<head>
+<meta charset="utf-8">
+<title>OtoDrop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="OtoDrop">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://otodrop.mcc311.me/{{screenshot}}">
+<link rel="canonical" href="https://otodrop.mcc311.me/{{path}}">
+{{alternates}}
+<link rel="icon" href="{{root}}icon.png">
+<link rel="stylesheet" href="{{root}}style.css">
+{{detect}}
+</head>
+<body>
+<header class="hero">
+  <div class="menubar"><div class="wrap"><b>OtoDrop</b><a href="https://github.com/mcc311/otodrop">GitHub</a>
+    <select aria-label="{{language}}">{{options}}</select><span class="icon"><svg width="20" height="22" viewBox="-18 -4 50 60" aria-hidden="true"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></svg></span></div></div>
+  <svg class="falling" viewBox="0 0 700 600" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><g opacity="0.16"><g transform="translate(70 80) scale(2.2)"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></g></g><g opacity="0.2"><g transform="translate(520 250) scale(1.5)"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></g></g><g opacity="0.12"><g transform="translate(330 470) scale(2.8)"><path d="M0 44V6l26-6v36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-7" cy="45" rx="9" ry="7" fill="currentColor"/><ellipse cx="19" cy="37" rx="9" ry="7" fill="currentColor"/></g></g></svg>
+  <div class="main">
+    <div class="copy">
+      <img src="{{root}}icon.png" width="104" height="104" alt="">
+      <h1>{{title}}</h1>
+      <p>{{intro}}</p>
+      <a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">{{download}}</a>
+      <p class="small">{{requirements}}</p>
+    </div>
+    <img class="panel" src="{{root}}panels/{{code}}.jpg" width="680" height="1017" alt="{{panel}}">
+  </div>
+</header>
+<main>
+<section class="band steps"><div class="wrap"><h2>{{use}}</h2>
+  <ol><li><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="26" width="56" height="22" rx="11" fill="#fff" stroke="#d42a5c" stroke-width="4"/><path d="M20 37h22" stroke="#7d1a5e" stroke-width="5" stroke-linecap="round"/><path d="M46 40l16 7-7 3-3 7z" fill="#7d1a5e"/></svg><div><h3>{{copy}}</h3><p>{{copyText}}</p></div></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="14" width="56" height="36" rx="6" fill="#d42a5c"/><circle cx="26" cy="27" r="5" fill="#ffe9e4"/><path d="M14 46l16-13 9 7 9-10 12 16z" fill="#ffb49b"/><path d="M12 60h38" stroke="#7d1a5e" stroke-width="5" stroke-linecap="round"/></svg><div><h3>{{check}}</h3><p>{{checkText}}</p></div></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 10v32M22 30l14 14 14-14" fill="none" stroke="#d42a5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 60h48" stroke="#7d1a5e" stroke-width="7" stroke-linecap="round"/></svg><div><h3>{{save}}</h3><p>{{saveText}}</p></div></li></ol></div></section>
+<section class="band"><div class="wrap"><h2>{{features}}</h2><div class="features"><div><h3>{{formats}}</h3><p>{{formatsText}}</p></div><div><h3>{{languages}}</h3><p>{{languagesText}}</p></div><div><h3>{{private}}</h3><p>{{privateText}}</p></div><div><h3>{{open}}</h3><p>{{openText}}</p></div></div></div></section>
+<section class="band install" id="install"><div class="wrap">
+  <div><h2>{{install}}</h2><ol><li>{{install1}}</li><li>{{install2}}</li><li>{{install3}}</li></ol><a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">{{download}}</a></div>
+  <div><h2>{{homebrew}}</h2><p>{{homebrewText}}</p><pre><code>brew install --cask mcc311/tap/otodrop</code></pre></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+  <nav><a href="https://github.com/mcc311/otodrop">{{source}}</a><a href="https://github.com/mcc311/otodrop/releases">{{versions}}</a><a href="https://github.com/mcc311/otodrop/issues">{{problem}}</a></nav>
+  <p>{{disclaimer}}</p>
+  <p>{{video}} <a href="https://peach.blender.org">Big Buck Bunny</a>, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+  <nav class="languages" aria-label="{{language}}">{{links}}</nav>
+</div></footer>
+<script>
+function remember(code) { try { localStorage.setItem("language", code) } catch {} }
+const menu = document.querySelector("select")
+menu.addEventListener("change", () => { remember(menu.selectedOptions[0].lang); location.href = menu.value })
+addEventListener("pageshow", () => { menu.value = menu.querySelector("[selected]").value })
+for (const link of document.querySelectorAll(".languages a")) link.addEventListener("click", () => remember(link.lang))
+</script>
+</body>
+</html>

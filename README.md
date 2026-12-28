@@ -12,7 +12,7 @@ OtoDrop is a free Mac menu bar app that saves YouTube videos as MP3 or MP4. See 
 
 1. Download [OtoDrop.dmg](https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg).
 2. Open it and drag OtoDrop into Applications.
-3. Open OtoDrop and click the note in your menu bar. There's nothing else to install.
+3. Open OtoDrop and click the note in your menu bar. There's nothing else to install. If you can't find the note, open OtoDrop again, for example from Spotlight, and the panel appears.
 
 Requires macOS 14 or later, on Apple silicon or Intel.
 
@@ -38,7 +38,9 @@ YouTube has probably changed something. OtoDrop updates its download tool by its
 
 ### Updating OtoDrop
 
-A dot on the menu bar icon means a new version is out. Download it and drag it into Applications to replace the old one. With Homebrew, run `brew update && brew upgrade --cask otodrop`.
+A dot on the menu bar icon means a new version is out. Open the panel and click **Update to OtoDrop …**. OtoDrop installs it and opens again. This also works if you installed it with Homebrew.
+
+Version 1.2.1 and earlier can't do this: download the new version and drag it into Applications to replace the old one.
 
 ## Privacy
 
@@ -68,7 +70,7 @@ The first build also prepares the tools that ship inside the app: it compiles a 
 
 Run the tests with `swift test` (requires Xcode). They don't need the network; add `OTODROP_LIVE=1` to try real downloads too.
 
-To add a language, copy `lang/en.lproj` to `lang/<language>.lproj` and translate the text on the right-hand side.
+To add a language, copy `lang/en.lproj` to `lang/<language>.lproj` and translate the text on the right-hand side. The website's text is in `site/text`; `uv run --no-project python site/build.py` builds the pages.
 
 ## Disclaimer
 

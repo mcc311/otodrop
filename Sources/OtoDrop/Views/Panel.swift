@@ -11,6 +11,9 @@ struct Panel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            if updater.newAppVersion != nil, case .failed(let message) = updater.state {
+                Text(message).font(.caption).foregroundStyle(.red)
+            }
             linkField
             fetchResult
             if !downloads.jobs.isEmpty {
@@ -34,9 +37,10 @@ struct Panel: View {
         HStack {
             Text("OtoDrop").font(.callout).foregroundStyle(.secondary)
             Spacer()
-            if let version = updater.newAppVersion {
-                Button(L("Download %@", "OtoDrop " + version)) { NSWorkspace.shared.open(Updater.website) }
-                    .buttonStyle(.link).font(.callout)
+            if updater.state == .installing {
+                Text(L("Updating…")).font(.callout).foregroundStyle(.secondary)
+            } else if let version = updater.newAppVersion {
+                UpdateButton(updater: updater, name: "OtoDrop " + version).buttonStyle(.link).font(.callout)
             }
             Menu {
                 Button(L("Settings…"), action: openSettings)

@@ -1,38 +1,47 @@
 import CryptoKit
 import Foundation
 
-/// Keeps yt-dlp current, because YouTube changes often, and tells people about new versions of OtoDrop
+/// Keeps yt-dlp current, because YouTube changes often, and installs new versions of OtoDrop when asked to
 @MainActor
 final class Updater: ObservableObject {
-    enum State: Equatable { case idle, working, upToDate, failed(String) }
+    enum State: Equatable { case idle, working, installing, upToDate, failed(String) }
     @Published var state: State = .idle
-    /// Set when a newer OtoDrop can be downloaded
+    /// Set when a newer OtoDrop is available
     @Published var newAppVersion: String?
+    /// Whether the app can install it by itself
+    @Published var canInstall = false
+    var isBusy: Bool { state == .working || state == .installing }
 
     private let tools: Tools
     private let releases: ReleaseSource
     private let appReleases: ReleaseSource
     let appVersion: String
     static let website = URL(string: "https://otodrop.mcc311.me/#install")!
+    private let installer: AppInstalling?
+    private let isDownloading: () -> Bool
     private let defaults: UserDefaults
 
-    init(tools: Tools, releases: ReleaseSource, appReleases: ReleaseSource, appVersion: String, defaults: UserDefaults = .standard) {
+    init(tools: Tools, releases: ReleaseSource, appReleases: ReleaseSource, appVersion: String,
+         installer: AppInstalling? = nil, isDownloading: @escaping () -> Bool = { false }, defaults: UserDefaults = .standard) {
         self.tools = tools
         self.releases = releases
         self.appReleases = appReleases
         self.appVersion = appVersion
+        self.installer = installer
+        self.isDownloading = isDownloading
         self.defaults = defaults
     }
 
     var ytDlpVersion: String { tools.ytDlp?.version ?? "" }
 
     func update() async {
-        guard state != .working else { return }
+        guard !isBusy else { return }
         state = .working
         do {
             // First, so that a problem with yt-dlp can't hide the OtoDrop version that fixes it
             let latest = String(try await appReleases.latestVersion().trimmingPrefix("v"))
             newAppVersion = Tools.isNewer(latest, than: appVersion) ? latest : nil
+            canInstall = installer?.canInstall ?? false
             try await installLatestYtDlp()
             state = .upToDate
         } catch {
@@ -43,10 +52,25 @@ final class Updater: ObservableObject {
     /// Checks at launch and then once a day. Nobody asked for this check, so it doesn't report problems, but tries again next time.
     func updateQuietly(atLaunch: Bool = false, now: Date = .now) async {
         let key = "lastToolCheck"
-        guard state != .working, atLaunch || now.timeIntervalSince1970 - defaults.double(forKey: key) > 86400 else { return }
+        guard !isBusy, atLaunch || now.timeIntervalSince1970 - defaults.double(forKey: key) > 86400 else { return }
         await update()
         if state == .upToDate { defaults.set(now.timeIntervalSince1970, forKey: key) }
         state = .idle
+    }
+
+    /// Replaces OtoDrop with the new version and opens it again. Waits for downloads in progress.
+    func installApp() async {
+        guard !isBusy, let installer, let version = newAppVersion else { return }
+        state = .installing
+        do {
+            let diskImage = try await appReleases.file("OtoDrop.dmg", version: "v" + version)
+            while isDownloading() { try await Task.sleep(for: .milliseconds(300)) }
+            try await installer.install(diskImage, version: version)
+            installer.relaunch()
+        } catch {
+            state = .failed(error.localizedDescription)
+            canInstall = false   // offer the website instead
+        }
     }
 
     /// Adds the new version next to the old one, so a download in progress isn't disturbed

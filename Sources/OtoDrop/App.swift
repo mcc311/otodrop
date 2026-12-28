@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// Creates the app's objects and connects them. Everything else receives what it needs from here.
@@ -17,10 +18,22 @@ final class AppServices {
         downloads = DownloadStore(ytDlp: ytDlp, folder: { [preferences] in preferences.folder })
         updater = Updater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"),
                           appReleases: GitHubReleases(repository: "mcc311/otodrop"),
-                          appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                          appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+                          installer: AppInstaller(), isDownloading: { [downloads] in downloads.activeCount > 0 })
         panel = PanelModel(loader: PreviewLoader(ytDlp: ytDlp))
         settings = SettingsWindow(preferences: preferences, updater: updater)
     }
+
+    private(set) lazy var menuBar: MenuBarPanel = {
+        let menuBar = MenuBarPanel(content: Panel(downloads: downloads, model: panel, preferences: preferences, updater: updater) { [settings] in settings.show() })
+        let changes = Publishers.Merge3(downloads.$activeCount.map { _ in }, updater.$newAppVersion.map { _ in }, preferences.$language.map { _ in })
+        menuBar.updateIcon(on: changes) { [downloads, updater] in
+            let image = downloads.activeCount > 0 ? NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil) : nil
+            return (image ?? menuBarIcon(dot: updater.newAppVersion != nil),
+                    updater.newAppVersion.map { "OtoDrop, " + L("Update to %@", "OtoDrop " + $0) } ?? "OtoDrop")
+        }
+        return menuBar
+    }()
 
     func removeLeftovers() { Leftovers.remove(tools: tools) }
 }
@@ -28,30 +41,41 @@ final class AppServices {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) { AppServices.shared.removeLeftovers() }
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let menuBar = AppServices.shared.menuBar   // shows the icon
         Task { await AppServices.shared.updater.updateQuietly(atLaunch: true) }
+        // Show people where the app is, but stay out of the way when the Mac starts
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        if !atLogin { DispatchQueue.main.async { menuBar.open() } }
     }
+    /// Opening the app again, for example from Spotlight
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        AppServices.shared.menuBar.open()
+        return false
+    }
+    @MainActor @objc func showSettings() { AppServices.shared.settings.show() }
     func applicationWillTerminate(_ notification: Notification) { AppServices.shared.downloads.stopAll() }
 }
 
 @main
-struct OtoDropApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @ObservedObject private var downloads = AppServices.shared.downloads
-    @ObservedObject private var updater = AppServices.shared.updater
-    private let services = AppServices.shared
+enum OtoDropApp {
+    @MainActor static func main() {
+        let app = NSApplication.shared, delegate = AppDelegate()
+        app.delegate = delegate
+        app.mainMenu = shortcuts()
+        withExtendedLifetime(delegate) { app.run() }
+    }
 
-    var body: some Scene {
-        MenuBarExtra {
-            Panel(downloads: downloads, model: services.panel, preferences: services.preferences, updater: updater) {
-                services.settings.show()
-            }
-        } label: {
-            Group {
-                if downloads.activeCount > 0 { Image(systemName: "arrow.down.circle.fill") }
-                else { Image(nsImage: menuBarIcon(dot: updater.newAppVersion != nil)) }
-            }
-            .accessibilityLabel(updater.newAppVersion.map { "OtoDrop, " + L("Download %@", "OtoDrop " + $0) } ?? "OtoDrop")
+    /// A menu bar app never shows its main menu, but the menu is what makes shortcuts like Command-V work
+    @MainActor private static func shortcuts() -> NSMenu {
+        let menu = NSMenu(), item = NSMenuItem(), commands = NSMenu()
+        for (action, key) in [(#selector(NSText.cut), "x"), (#selector(NSText.copy(_:)), "c"), (#selector(NSText.paste), "v"), (#selector(NSText.selectAll), "a"),
+                              (Selector(("undo:")), "z"), (Selector(("redo:")), "Z"), (#selector(NSWindow.performClose), "w"),
+                              (#selector(AppDelegate.showSettings), ","), (#selector(NSApplication.terminate), "q")] {
+            commands.addItem(withTitle: key, action: action, keyEquivalent: key)
         }
-        .menuBarExtraStyle(.window)
+        item.submenu = commands
+        menu.addItem(item)
+        return menu
     }
 }

@@ -12,7 +12,7 @@ OtoDrop 是免費的 Mac 選單列小工具，能把 YouTube 影片存成 MP3 �
 
 1. 下載 [OtoDrop.dmg](https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg)。
 2. 打開後，把 OtoDrop 拖進「應用程式」。
-3. 打開 OtoDrop，點一下選單列上的音符就能用，不用再裝其他東西。
+3. 打開 OtoDrop，點一下選單列上的音符就能用，不用再裝其他東西。找不到音符的話，從 Spotlight 等地方再打開一次 OtoDrop，面板就會出現。
 
 需要 macOS 14 以上，Apple 晶片和 Intel 都支援。
 
@@ -38,7 +38,9 @@ brew install --cask mcc311/tap/otodrop
 
 ### 更新 OtoDrop
 
-選單列圖示出現小圓點，就是有新版了。下載後拖進「應用程式」，取代舊版就好。用 Homebrew 安裝的話，請執行 `brew update && brew upgrade --cask otodrop`。
+選單列圖示出現小圓點，就是有新版了。打開面板，按「更新到 OtoDrop …」，就會自動裝好並重新打開。用 Homebrew 安裝的也一樣。
+
+1.2.1 以前的版本沒有這個功能，請重新下載，拖進「應用程式」取代舊版。
 
 ## 隱私
 
@@ -68,7 +70,7 @@ brew uninstall --cask --zap otodrop
 
 用 `swift test` 執行測試（需要 Xcode）。測試不需要網路；加上 `OTODROP_LIVE=1` 會實際下載影片來測試。
 
-想新增語言，把 `lang/en.lproj` 複製成 `lang/<語言>.lproj`，再翻譯右邊的文字就可以了。
+想新增語言，把 `lang/en.lproj` 複製成 `lang/<語言>.lproj`，再翻譯右邊的文字就可以了。網站的文字在 `site/text`，執行 `uv run --no-project python site/build.py` 會產生網頁。
 
 ## 聲明
 
