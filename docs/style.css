@@ -27,7 +27,7 @@ h3 { font-size: 20px; font-weight: 600; }
 .hero .main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 340px); gap: clamp(32px, 6vw, 88px); align-items: center; padding: 24px max(5vw, 18px); max-width: 1240px; width: 100%; margin-inline: auto; flex: 1; }
 .copy { display: grid; gap: 24px; justify-items: start; position: relative; }
 .copy > p { font-size: 20px; max-width: 32em; }
-.panel { width: min(100%, (100vh - 120px) * .668); margin-inline: auto; height: auto; display: block; border-radius: 14px; box-shadow: 0 26px 60px rgb(43 15 34 / .45); }
+.panel { width: min(100%, (100vh - 120px) * .681); margin-inline: auto; height: auto; display: block; border-radius: 14px; box-shadow: 0 26px 60px rgb(43 15 34 / .45); }
 .falling { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .button { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 28px; background: #fff; color: #a81d50; font-size: 19px; font-weight: 600; text-decoration: none; box-shadow: 0 8px 22px rgb(43 15 34 / .28); }
 .button:hover { background: var(--blush); }
@@ -83,7 +83,7 @@ h3 { font-size: 20px; font-weight: 600; }
 .reading { left: 14px; top: 77px; width: 312px; font-size: 11px; color: #808080; } .reading .track { margin-bottom: 7px; } .reading .track i { width: 30%; }
 .found { left: 14px; top: 77px; width: 312px; } .found img { border-radius: 6px; }
 .found b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; white-space: normal; } .found small { display: block; margin-top: 5px; font-size: 10.5px; color: #808080; }
-.get { display: block; margin-top: 7px; height: 28px; line-height: 28px; border-radius: 14px; background: #007aff; color: #fff; text-align: center; }
+.gets { display: flex; gap: 8px; margin-top: 7px; } .get { flex: 1; height: 28px; line-height: 28px; border-radius: 14px; background: #007aff; color: #fff; text-align: center; } .get + .get { background: #e9e9eb; color: #1d1d1f; }
 .job { left: 14px; top: 78px; width: 312px; padding-top: 14px; border-top: 1px solid #e5e5e5; display: flex; gap: 8px; } .job img { border-radius: 4px; }
 .job > div { width: 240px; } .job span { display: block; overflow: hidden; text-overflow: ellipsis; } .job .track { margin: 2px 0 3px; } .job small { display: block; font-size: 10.5px; line-height: 14px; color: #808080; }
 .file { left: 844px; top: 212px; width: 340px; height: 80px; border-radius: 12px; background: #fff; box-shadow: 0 5px 24px rgb(43 15 34 / .2); display: flex; align-items: center; gap: 15px; padding: 0 10px; font-size: 16px; } .file img { border-radius: 6px; } .file b { font-weight: 600; }

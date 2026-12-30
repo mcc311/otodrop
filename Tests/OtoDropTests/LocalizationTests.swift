@@ -11,7 +11,13 @@ final class LocalizationTests: XCTestCase {
         let sources = FileManager.default.enumerator(at: project.appendingPathComponent("Sources"), includingPropertiesForKeys: nil)!
             .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         let pattern = try Regex(#"\bL\("([^"]*)""#)
-        let used = Set(try sources.flatMap { try String(contentsOf: $0, encoding: .utf8).matches(of: pattern).map { String($0.output[1].substring!) } })
+        var used = Set(try sources.flatMap { try String(contentsOf: $0, encoding: .utf8).matches(of: pattern).map { String($0.output[1].substring!) } })
+        // The actions for Spotlight are written differently: Summary("Search for \\(\\.$words)") is looked up as "Search for ${words}"
+        let actions = try String(contentsOf: project.appendingPathComponent("Sources/OtoDrop/Services/Shortcuts.swift"), encoding: .utf8)
+        for match in actions.matches(of: try Regex(#"(?:title: LocalizedStringResource = |IntentDescription\(|\(title: |Summary\(|TypeDisplayRepresentation = )"((?:\\\(\\\.\$\w+\)|[^"])*)""#)) {
+            used.insert(String(match.output[1].substring!).replacing(#/\\\(\\\.(\$)(\w+)\)/#) { "${\($0.output.2)}" })
+        }
+        XCTAssertTrue(used.contains("Download ${link} as ${format}"))
         XCTAssertGreaterThan(used.count, 40)
         XCTAssertEqual(Localization.languages.count, 11)
         for language in Localization.languages {

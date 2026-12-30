@@ -30,6 +30,21 @@ final class AppInstallerTests: XCTestCase {
     func testRefusesAnotherVersion() async throws { try await assertRefused(try diskImage(version: "0.9")) }
     func testRefusesADamagedDownload() async throws { try await assertRefused(Data("not a disk image".utf8)) }
 
+    /// Before a release: OTODROP_UPDATE_FROM=<published app> OTODROP_UPDATE_TO=<new signed disk image> OTODROP_UPDATE_VERSION=<new version>
+    func testUpdatesThePublishedApp() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let old = environment["OTODROP_UPDATE_FROM"], let new = environment["OTODROP_UPDATE_TO"], let expected = environment["OTODROP_UPDATE_VERSION"] else { throw XCTSkip("only on request") }
+        try FileManager.default.removeItem(at: installed)
+        try FileManager.default.copyItem(atPath: old, toPath: installed.path)
+        XCTAssertNotEqual(version, expected)
+        let installer = AppInstaller(app: installed)
+        XCTAssertTrue(installer.canInstall)
+        try await installer.install(try Data(contentsOf: URL(fileURLWithPath: new)), version: expected)
+        XCTAssertEqual(version, expected)
+        try run("/usr/bin/codesign", "--verify", "--deep", "--strict", installed.path)
+        try run("/usr/sbin/spctl", "--assess", "--type", "execute", installed.path)
+    }
+
     func testABuildWithoutADeveloperSignatureCannotReplaceItself() async throws {
         XCTAssertFalse(AppInstaller(app: installed).canInstall)
     }

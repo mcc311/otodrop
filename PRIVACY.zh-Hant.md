@@ -2,13 +2,13 @@
 
 [English](PRIVACY.md) | 繁體中文
 
-最後更新：2026 年 12 月 28 日，適用於 OtoDrop 1.3.0。
+最後更新：2026 年 12 月 28 日，適用於 OtoDrop 1.3.1。
 
 OtoDrop 不用註冊帳號，沒有廣告和使用分析，也不會回傳當機報告。開發者不會從 app 收到任何資料。不過，OtoDrop 需要連到 YouTube 和 GitHub 才能運作，這些服務會看到你的 IP 位址，就跟平常瀏覽網站一樣。
 
 ## App 會傳送什麼
 
-**YouTube（Google）**：面板裡一出現 YouTube 網址，OtoDrop 就會向 YouTube 查詢影片資訊和封面，不會等你按「下載」。按下「下載」後，才會抓取影片或聲音。OtoDrop 不會登入 YouTube，也不會使用瀏覽器的 cookie。Google 如何處理這些連線，請見 [Google 隱私權政策](https://policies.google.com/privacy?hl=zh-TW)。
+**YouTube（Google）**：面板裡一出現 YouTube 網址，OtoDrop 就會向 YouTube 查詢影片資訊和封面，不會等你按「下載」。按下「下載」後，才會抓取影片或聲音；有打開字幕的話，也會抓字幕。搜尋時，要等你按下 Return、「搜尋 YouTube」，或從 Spotlight 搜尋，關鍵字和 OtoDrop 的語言設定才會送到 YouTube，並載入結果的封面；打字途中不會送出任何內容。OtoDrop 不會登入 YouTube，也不會使用瀏覽器的 cookie。Google 如何處理這些連線，請見 [Google 隱私權政策](https://policies.google.com/privacy?hl=zh-TW)。
 
 **GitHub**：OtoDrop 會在這些時候檢查自己和下載工具 yt-dlp 有沒有新版：
 
@@ -18,7 +18,7 @@ OtoDrop 不用註冊帳號，沒有廣告和使用分析，也不會回傳當機
 
 有新版 yt-dlp 會自動下載；新版 OtoDrop 則要等你按下更新按鈕才會下載。這些連線不會包含你的影片網址或下載紀錄。和多數 app 一樣，OtoDrop 自己送出的連線會附上 app 名稱、版本，以及 macOS 的版本資訊。
 
-GitHub 回應時也會設定 cookie，其中一個含有隨機識別碼。macOS 會替 OtoDrop 存下這些 cookie，下次檢查時再送回去，所以 GitHub 有可能認出是同一份 app。OtoDrop 不會使用這些 cookie。詳情請見 [GitHub 隱私權聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（英文）。
+OtoDrop 自己送出的連線不使用 cookie，也不會存下 GitHub 或 YouTube 的 cookie。1.3.0 和更早的版本會存下 GitHub 的 cookie 和影片封面，1.3.1 啟動時會把這些都刪掉。詳情請見 [GitHub 隱私權聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（英文）。
 
 ## 剪貼簿
 
@@ -29,7 +29,7 @@ GitHub 回應時也會設定 cookie，其中一個含有隨機識別碼。macOS 
 - **下載的檔案**：存在你選的資料夾。檔案裡也會寫入影片的標題、頻道、說明、封面和網址，分享檔案前請留意。
 - **設定**：格式、畫質、音質、語言、資料夾，以及上次檢查更新的時間。
 - **yt-dlp 更新**：存在 `~/Library/Application Support/OtoDrop`。
-- **網站資料**：GitHub 和 YouTube 留下的資料，例如上面提到的 cookie，存在 `~/Library/HTTPStorages`，也可能存在 `~/Library/Caches`。
+- **1.3.0 和更早版本留下的資料**：`~/Library/HTTPStorages` 裡的連線資料，以及 `~/Library/Caches` 裡已清空的快取。
 - **yt-dlp 快取**：存在 `~/.cache/yt-dlp`，可能有 YouTube 播放器的技術資料。
 - **暫存檔**：下載時產生，包含影片資訊。下載結束就會刪除，沒刪完的會在下次啟動時清掉。
 

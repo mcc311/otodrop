@@ -17,6 +17,17 @@ lipo -create "${BINARIES[@]}" -output "$APP/Contents/MacOS/OtoDrop"
 strip -S -x "$APP/Contents/MacOS/OtoDrop"   # drop debug info, which contains local paths
 cp -R tools/out "$APP/Contents/Resources/tools"
 cp -R tools/licenses icon/AppIcon.icns lang/*.lproj "$APP/Contents/Resources/"
+cp LICENSE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/licenses/"
+# Xcode does this by itself: it lists the app's actions for Spotlight and Shortcuts
+LISTS="$(mktemp -d)"
+trap 'rm -rf "$LISTS"' EXIT
+find "$PWD/Sources" -name '*.swift' > "$LISTS/sources"
+find "$PWD/.build/arm64/out/Intermediates.noindex/OtoDrop.build/Release" -name '*.swiftconstvalues' > "$LISTS/values"
+xcrun appintentsmetadataprocessor --output "$APP/Contents/Resources" --module-name OtoDrop --force --quiet-warnings \
+  --toolchain-dir "$(dirname "$(dirname "$(dirname "$(xcrun -f swiftc)")")")" --sdk-root "$(xcrun --show-sdk-path)" \
+  --xcode-version "$(xcodebuild -version | awk '/Build/ { print $3 }')" --platform-family macOS --deployment-target 14.0 \
+  --target-triple arm64-apple-macosx14.0 --source-file-list "$LISTS/sources" --swift-const-vals-list "$LISTS/values" > "$LISTS/log" 2>&1 || { cat "$LISTS/log"; exit 1; }
+[ -s "$APP/Contents/Resources/Metadata.appintents/extract.actionsdata" ] || { cat "$LISTS/log"; echo "No actions for Spotlight"; exit 1; }
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

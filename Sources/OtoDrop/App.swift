@@ -11,6 +11,7 @@ final class AppServices {
     let updater: Updater
     let panel: PanelModel
     let settings: SettingsWindow
+    private let loader: PreviewLoader
     private let tools = Tools.standard
 
     private init() {
@@ -20,12 +21,14 @@ final class AppServices {
                           appReleases: GitHubReleases(repository: "mcc311/otodrop"),
                           appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
                           installer: AppInstaller(), isDownloading: { [downloads] in downloads.activeCount > 0 })
-        panel = PanelModel(loader: PreviewLoader(ytDlp: ytDlp))
+        loader = PreviewLoader(ytDlp: ytDlp)
+        panel = PanelModel(loader: loader)
         settings = SettingsWindow(preferences: preferences, updater: updater)
     }
 
     private(set) lazy var menuBar: MenuBarPanel = {
-        let menuBar = MenuBarPanel(content: Panel(downloads: downloads, model: panel, preferences: preferences, updater: updater) { [settings] in settings.show() })
+        let content = Panel(downloads: downloads, model: panel, preferences: preferences, updater: updater) { [settings] in settings.show() }
+        let menuBar = MenuBarPanel(content: content, press: content.press)
         let changes = Publishers.Merge3(downloads.$activeCount.map { _ in }, updater.$newAppVersion.map { _ in }, preferences.$language.map { _ in })
         menuBar.updateIcon(on: changes) { [downloads, updater] in
             let image = downloads.activeCount > 0 ? NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil) : nil
@@ -35,7 +38,18 @@ final class AppServices {
         return menuBar
     }()
 
-    func removeLeftovers() { Leftovers.remove(tools: tools) }
+    /// Without the panel, for Spotlight and Shortcuts
+    func download(_ url: String, video: Bool) async throws {
+        let preview = try await loader.preview(of: url)
+        var options = preferences.options
+        options.video = video
+        downloads.start(preview, options)
+    }
+
+    func removeLeftovers() {
+        Leftovers.remove(tools: tools)
+        WebSession.removeStoredData()
+    }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {

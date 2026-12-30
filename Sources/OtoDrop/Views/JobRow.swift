@@ -28,7 +28,7 @@ struct JobRow: View {
         case .converting:
             ProgressBar(value: nil)
             caption(job.options.video ? L("Merging into MP4…") : L("Converting to MP3…"))
-        case .done: caption(L("Done · %@", job.options.format))
+        case .done: caption([L("Done · %@", job.options.format), job.note].compactMap { $0 }.joined(separator: " · "))
         case .cancelled: caption(L("Cancelled"))
         case .failed(let message):
             Text(message).font(.caption).foregroundStyle(.red).lineLimit(3).help(message)

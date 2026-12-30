@@ -35,11 +35,11 @@ build() ( # arch
     --disable-everything --disable-autodetect --disable-network --disable-doc --disable-debug --disable-ffplay --disable-avdevice --disable-x86asm \
     --enable-zlib --enable-libmp3lame \
     --enable-protocol=file,pipe \
-    --enable-demuxer=matroska,mov,mpegts,mp3,aac,ogg,flac,wav,flv,concat,ffmetadata,image2,image2pipe,image_webp_pipe,image_jpeg_pipe,image_png_pipe \
-    --enable-muxer=mp3,mp4,mov,ipod,matroska,webm,adts,mpegts,wav,ffmetadata,image2,null \
-    --enable-decoder=opus,vorbis,aac,aac_latm,mp3,mp3float,flac,alac,ac3,eac3,pcm_s16le,h264,hevc,vp8,vp9,webp,png,mjpeg \
-    --enable-encoder=libmp3lame,png,mjpeg,pcm_s16le \
-    --enable-parser=opus,vorbis,aac,aac_latm,mpegaudio,flac,ac3,h264,hevc,vp8,vp9,av1,webp,png,mjpeg \
+    --enable-demuxer=matroska,mov,mpegts,mp3,aac,ogg,flac,wav,flv,srt,webvtt,concat,ffmetadata,image2,image2pipe,image_webp_pipe,image_jpeg_pipe,image_png_pipe \
+    --enable-muxer=mp3,mp4,mov,ipod,matroska,webm,adts,mpegts,wav,srt,webvtt,ffmetadata,image2,null \
+    --enable-decoder=opus,vorbis,aac,aac_latm,mp3,mp3float,flac,alac,ac3,eac3,pcm_s16le,h264,hevc,vp8,vp9,webp,png,mjpeg,srt,subrip,webvtt,movtext \
+    --enable-encoder=libmp3lame,png,mjpeg,pcm_s16le,srt,subrip,movtext \
+    --enable-parser=opus,vorbis,aac,aac_latm,mpegaudio,flac,ac3,h264,hevc,vp8,vp9,av1,webp,png,mjpeg,webvtt \
     --enable-bsf=aac_adtstoasc,h264_mp4toannexb,hevc_mp4toannexb,extract_extradata,vp9_superframe,vp9_superframe_split,av1_metadata,setts,null \
     --enable-filter=aresample,aformat,anull,atrim,volume,scale,format,null,trim,crop,copy
   make -j"$JOBS" ffmpeg ffprobe

@@ -42,6 +42,47 @@ final class LiveTests: XCTestCase {
         } catch { XCTAssertTrue(error is UserError, "\(error)") }
     }
 
+    func testSearches() async throws {
+        for words in ["鋼琴 音樂", "big buck bunny", "how to tie a tie"] {
+            let start = Date(), results = try await VideoSearch().videos(for: words)
+            print("SEARCH \(results.count) results in \(Date().timeIntervalSince(start)) s, first: \(results.first?.details ?? "")")
+            XCTAssertGreaterThan(results.count, 4)
+            XCTAssertTrue(results.allSatisfy { !$0.title.isEmpty && !$0.channel.isEmpty })
+            let cover = await loadCover(results[0].coverURL)
+            XCTAssertNotNil(cover)
+        }
+    }
+
+    /// Pressing MP3 before the video information is there
+    func testDownloadsRightFromTheSearch() async throws {
+        let folder = try temporaryFolder(self), ytDlp = YtDlp(tools: Tools(bundled: bundled, updates: folder.appendingPathComponent("updates")))
+        let results = try await VideoSearch().videos(for: "me at the zoo jawed")
+        let result = try XCTUnwrap(results.first { $0.id == "jNQXAC9IVRw" })
+        let store = DownloadStore(ytDlp: ytDlp, folder: { folder })
+        let start = Date()
+        store.start(VideoPreview(result), DownloadOptions())
+        await eventually(upTo: 60) { store.activeCount == 0 }
+        print("DIRECT \(store.jobs[0].state) in \(Date().timeIntervalSince(start)) s")
+        XCTAssertEqual(store.jobs[0].state, .done)
+        XCTAssertNotNil(store.jobs[0].file)
+    }
+
+    func testDownloadsSubtitles() async throws {
+        let folder = try temporaryFolder(self), ytDlp = YtDlp(tools: Tools(bundled: bundled, updates: folder.appendingPathComponent("updates")))
+        let store = DownloadStore(ytDlp: ytDlp, folder: { folder }), loader = PreviewLoader(ytDlp: ytDlp)
+        let uploaded = try await loader.preview(of: "https://www.youtube.com/watch?v=jNQXAC9IVRw"), automatic = try await loader.preview(of: "https://www.youtube.com/watch?v=nAchMctX4YA")
+        store.start(uploaded, DownloadOptions(video: true, height: 480, subtitles: .video))
+        store.start(automatic, DownloadOptions(video: true, height: 480, subtitles: .file))
+        await eventually(upTo: 200) { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs.map(\.state), [.done, .done]); XCTAssertEqual(store.jobs.map(\.note), [nil, nil])
+        let inside = try await probe(store.jobs[1].file, with: bundled), files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        XCTAssertTrue(inside.contains("mov_text") && inside.contains("h264") && inside.contains("png"), inside)
+        XCTAssertEqual(files.filter { $0.hasSuffix(".srt") }.count, 1, "\(files)")
+        let file = folder.appendingPathComponent(try XCTUnwrap(files.first { $0.hasSuffix(".srt") }))
+        XCTAssertTrue(try String(contentsOf: file, encoding: .utf8).contains(" --> "))
+        if let keep = ProcessInfo.processInfo.environment["OTODROP_KEEP"] { try FileManager.default.copyItem(atPath: folder.path, toPath: keep) }
+    }
+
     /// Updates a copy of the signed app at OTODROP_APP to the latest public version
     func testReplacesASignedAppWithThePublicVersion() async throws {
         guard let path = ProcessInfo.processInfo.environment["OTODROP_APP"] else { throw XCTSkip("needs OTODROP_APP") }

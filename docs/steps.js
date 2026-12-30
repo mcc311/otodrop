@@ -82,7 +82,7 @@
 
     // The pointer: to the icon, to the field, to the button
     const a = ease(t, left + .3, opened - .15), b = ease(t, opened + .2, pasted - .2), c = ease(t, download - .1, clicked - .3)
-    const x = mix(mix(mix(500 + 262 * selected, 862, a), 1040, b), 1034, c), y = mix(mix(mix(90, 18, a), 94, b), 373, c)
+    const x = mix(mix(mix(500 + 262 * selected, 862, a), 1040, b), 944, c), y = mix(mix(mix(90, 18, a), 94, b), 373, c)
     show(pointer, 1 - ease(t, clicked + .1, clicked + .3))
     pointer.style.transform = `translate(${x}px,${y}px) scale(${(.8 + .2 * move) * (1 - .14 * (bump(t, opened) + bump(t, clicked)))})`
   }

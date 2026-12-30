@@ -2,8 +2,11 @@ import SwiftUI
 
 struct PreviewCard: View {
     let preview: VideoPreview
-    let button: String
-    let download: () -> Void
+    /// The format that Return downloads
+    let video: Bool
+    let youTubeSelected: Bool
+    let download: (_ video: Bool) -> Void
+    let open: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -12,8 +15,20 @@ struct PreviewCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay(alignment: .bottomTrailing) { if !preview.duration.isEmpty { duration } }
             Text(preview.title).font(.headline).lineLimit(2).fixedSize(horizontal: false, vertical: true).help(preview.title)
-            if !preview.channel.isEmpty { Text(preview.channel).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-            WideButton(button, action: download)
+            HStack {
+                Text(preview.channel).foregroundStyle(.secondary).lineLimit(1)
+                Spacer()
+                Button(L("Open in YouTube"), action: open).buttonStyle(.link).fixedSize().help("⌘↩")
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(youTubeSelected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .padding(.horizontal, -6).padding(.vertical, -2)
+                    .accessibilityAddTraits(youTubeSelected ? .isSelected : [])
+            }
+            .font(.caption)
+            HStack(spacing: 8) {
+                WideButton(L("Download %@", "MP3"), selected: !video && !youTubeSelected) { download(false) }
+                WideButton(L("Download %@", "MP4"), selected: video && !youTubeSelected) { download(true) }
+            }
         }
     }
 

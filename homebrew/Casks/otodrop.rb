@@ -1,6 +1,6 @@
 cask "otodrop" do
-  version "1.3.0"
-  sha256 "11227f26e98c1dd65800eebf1a1a96abafe033a94831de84c20df21e5de80ff8"
+  version "1.3.1"
+  sha256 "a9ac13f4ff4295248c642748993dca446b150b7150a7f248bd05942b1466b4bd"
 
   url "https://github.com/mcc311/otodrop/releases/download/v#{version}/OtoDrop.dmg"
   name "OtoDrop"
@@ -16,6 +16,9 @@ cask "otodrop" do
 
   zap trash: [
     "~/Library/Application Support/OtoDrop",
+    "~/Library/Caches/io.github.mcc311.otodrop",
+    "~/Library/HTTPStorages/io.github.mcc311.otodrop",
+    "~/Library/HTTPStorages/io.github.mcc311.otodrop.binarycookies",
     "~/Library/Preferences/io.github.mcc311.otodrop.plist",
   ]
 end

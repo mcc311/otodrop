@@ -20,6 +20,21 @@ final class DownloadTests: XCTestCase {
         XCTAssertEqual(job.progress, 1)
     }
 
+    func testAVideoIsKeptWithoutItsSubtitles() async throws {
+        let (store, _) = try store("echo \"WARNING: Unable to download video subtitles for 'en': HTTP Error 429\"; echo '@F /tmp/a.mp4'")
+        var video = VideoPreview.sample()
+        store.start(video, DownloadOptions(video: true, subtitles: .video))
+        await eventually { store.activeCount == 0 }
+        video = VideoPreview(url: "https://youtu.be/b", title: "", channel: "", duration: "", coverURL: nil, info: Data(#"{"language":"en","subtitles":{"en":[]}}"#.utf8))
+        store.start(video, DownloadOptions(video: true, subtitles: .video))
+        await eventually { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs.map(\.state), [.done, .done])
+        XCTAssertEqual(store.jobs[0].note, L("Couldn’t get the subtitles"))
+        store.start(.sample("https://youtu.be/c"), DownloadOptions(subtitles: .video))
+        await eventually { store.activeCount == 0 }
+        XCTAssertNil(store.jobs[0].note, "music never has subtitles")
+    }
+
     func testFailureShowsTheReasonAndCanBeRetried() async throws {
         let (store, _) = try store("echo 'ERROR: Video unavailable' >&2; exit 1")
         store.start(.sample(), DownloadOptions())
@@ -135,6 +150,47 @@ final class PanelModelTests: XCTestCase {
         guard case .failed("Bad video") = model.fetch else { return XCTFail("\(model.fetch)") }
         model.text = ""
         guard case .idle = model.fetch else { return XCTFail("\(model.fetch)") }
+    }
+
+    func testSearchesOnlyOnRequestAndGoesBackToTheResults() async throws {
+        func video(_ id: String, _ title: String, length: String? = "1:05") -> [String: Any] {
+            ["videoRenderer": ["videoId": id, "title": ["runs": [["text": title]]], "ownerText": ["runs": [["text": "Channel"]]], "lengthText": length.map { ["simpleText": $0] } as Any]]
+        }
+        let page = try JSONSerialization.data(withJSONObject: ["contents": ["list": [video("aaaaaaaaaaa", "A"), video("ccccccccccc", "Live", length: nil).filter { _ in true }, video("../../../bb", "X"), video("aaaaaaaaaaa", "A"), ["ad": 1], video("bbbbbbbbbbb", "B")]]].mapValues { $0 } as [String: Any], options: [])
+        var sent: [String] = [], status = 200
+        let search = VideoSearch { request in
+            let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
+            sent.append(try XCTUnwrap(body["query"] as? String))
+            return (page, HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        }
+        let model = PanelModel(loader: loader, search: search, clipboard: { "https://youtu.be/clip" })
+        func results() -> [SearchResult]? { if case .results(let list) = model.fetch { return list }; return nil }
+        model.text = "  piano\n music "
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(sent, [], "typing sends nothing")
+        model.startSearch()
+        await eventually { results() != nil }
+        XCTAssertEqual(sent, ["piano music"])
+        let list = try XCTUnwrap(results())
+        XCTAssertEqual(list.map(\.title), ["A", "B"], "each video once, no live streams, nothing odd")
+        XCTAssertEqual(list[0].details, "Channel · 1:05")
+        model.choose(list[1])
+        XCTAssertEqual(model.text, "https://www.youtube.com/watch?v=bbbbbbbbbbb")
+        XCTAssertEqual(model.preview?.title, "B", "can be downloaded right away")
+        XCTAssertNil(model.preview?.info)
+        await eventually { model.preview?.info != nil }
+        model.backToResults()
+        XCTAssertEqual(results(), list)
+        XCTAssertEqual(sent.count, 1, "going back doesn't search again")
+        model.choose(list[0]); model.text = "https://youtu.be/other"
+        XCTAssertNil(model.chosenFrom, "a new link has nothing to do with the search")
+        status = 429
+        model.startSearch(for: "from Spotlight")
+        model.refresh()
+        XCTAssertEqual(model.text, "from Spotlight", "the clipboard doesn't get in the way")
+        await eventually { if case .failed = model.fetch { return true }; return false }
+        guard case .failed(L("The search didn’t work. Try again.")) = model.fetch else { return XCTFail("\(model.fetch)") }
+        XCTAssertEqual(sent.count, 2, "asks once, and doesn't push when YouTube says no")
     }
 
     func testUsesTheClipboardOncePerLink() throws {

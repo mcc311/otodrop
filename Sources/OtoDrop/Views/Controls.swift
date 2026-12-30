@@ -30,12 +30,13 @@ struct ProgressBar: View {
 /// The main action of a card
 struct WideButton: View {
     let title: String
+    let selected: Bool
     let action: () -> Void
-    init(_ title: String, action: @escaping () -> Void) { self.title = title; self.action = action }
+    init(_ title: String, selected: Bool = true, action: @escaping () -> Void) { self.title = title; self.selected = selected; self.action = action }
 
     var body: some View {
-        Button(action: action) { Text(title).frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent).controlSize(.large)
+        let button = Button(action: action) { Text(title).frame(maxWidth: .infinity) }.controlSize(.large)
+        if selected { button.buttonStyle(.borderedProminent) } else { button.buttonStyle(.bordered) }
     }
 }
 

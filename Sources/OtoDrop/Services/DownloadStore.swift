@@ -47,8 +47,15 @@ final class DownloadStore: ObservableObject {
         }
         let temporary = Leftovers.newDownloadFolder()
         defer { try? FileManager.default.removeItem(at: temporary) }
-        let info = reuseInfo ? save(job.preview.info, in: temporary) : nil
-        let arguments = YtDlpCommand.download(job.preview.url, job.options, to: folder, temporary: temporary, info: info)
+        var known = job.preview.info
+        if known == nil, job.options.wantsSubtitles {   // which subtitles there are
+            known = try? await ytDlp.capture(YtDlpCommand.preview(job.preview.url)).output
+            guard job.active else { return }
+        }
+        let info = reuseInfo ? known.flatMap { save($0, in: temporary) } : nil
+        let subtitles = job.options.wantsSubtitles ? Subtitles(info: known) : nil
+        if job.options.wantsSubtitles, subtitles == nil { job.note = L("No subtitles") }
+        let arguments = YtDlpCommand.download(job.preview.url, job.options, to: folder, temporary: temporary, info: info, subtitles: subtitles)
         var lastError: String?
         do {
             let status = try await ytDlp.stream(arguments) { line in

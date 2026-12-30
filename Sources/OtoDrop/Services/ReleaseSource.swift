@@ -25,7 +25,7 @@ struct GitHubReleases: ReleaseSource {
         URLRequest(url: URL(string: "https://github.com/\(repository)/releases/\(path)")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
     }
     private func load(_ request: URLRequest) async throws -> (Data, URLResponse) {
-        let result = try await URLSession.shared.data(for: request)
+        let result = try await WebSession.shared.data(for: request)
         guard (result.1 as? HTTPURLResponse)?.statusCode == 200 else { throw Self.failure }
         return result
     }

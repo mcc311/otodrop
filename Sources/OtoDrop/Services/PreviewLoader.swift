@@ -16,12 +16,12 @@ struct PreviewLoader: PreviewLoading {
             throw UserError(message ?? L("Couldn’t read the video information"))
         }
         var preview = try VideoPreview(info: result.output, url: url)
-        preview.cover = await cover(preview.coverURL)
+        preview.cover = await loadCover(preview.coverURL)
         return preview
     }
+}
 
-    private func cover(_ url: URL?) async -> NSImage? {
-        guard let url else { return nil }
-        return try? await NSImage(data: URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10)).0)
-    }
+func loadCover(_ url: URL?) async -> NSImage? {
+    guard let url else { return nil }
+    return try? await NSImage(data: WebSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10)).0)
 }

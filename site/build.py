@@ -30,10 +30,28 @@ DETECT = """<script>
 def app_text(code):
     """What the app itself says in this language, for the drawn panel"""
     strings = dict(re.findall(r'^"(.+)" = "(.+)";$', (SITE.parent / f"lang/{code}.lproj/Localizable.strings").read_text(), re.M))
-    return {"appField": strings["Paste a YouTube link"], "appReading": strings["Reading video information…"],
-            "appButton": strings["Download %@"].replace("%@", "MP3 · " + strings["Best"]),
+    return {"appField": strings["Paste a link or search YouTube"], "appReading": strings["Reading video information…"],
+            "appButton": strings["Download %@"].replace("%@", "MP3"), "appButtonVideo": strings["Download %@"].replace("%@", "MP4"),
             "appBest": strings["Best"], "appHighest": strings["Highest"],
             "appProgress": strings["Downloading %d%%"].replace("%%", "%"), "appDone": strings["Done · %@"].replace("%@", "MP3")}
+
+
+def app_data(code, text, screenshot):
+    """What search engines should know about the app"""
+    data = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OtoDrop", "description": text["description"],
+            "url": ADDRESS + path(code), "inLanguage": code, "image": ADDRESS + "icon.png", "screenshot": ADDRESS + screenshot,
+            "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS 14 or later",
+            "downloadUrl": "https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg",
+            "sameAs": "https://github.com/mcc311/otodrop", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def sitemap():
+    links = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{ADDRESS}{path(c)}"/>' for c in NAMES)
+    links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{ADDRESS}"/>'
+    pages = "\n".join(f"<url><loc>{ADDRESS}{path(c)}</loc>{links}</url>" for c in NAMES)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{pages}\n</urlset>\n')
 
 
 def path(code): return "" if code == "en" else code + "/"
@@ -58,6 +76,7 @@ def build():
             "policyLanguage": "zh-Hant" if code == "zh-Hant" else "en",
             "code": code, "path": path(code), "root": root,
             "screenshot": own_screenshot.name if own_screenshot.exists() else "screenshot.png",
+            "data": app_data(code, text, own_screenshot.name if own_screenshot.exists() else "screenshot.png"),
             "alternates": "\n".join(f'<link rel="alternate" hreflang="{c}" href="{ADDRESS}{path(c)}">' for c in NAMES)
                           + f'\n<link rel="alternate" hreflang="x-default" href="{ADDRESS}">',
             "detect": DETECT % json.dumps(list(NAMES)) if code == "en" else "",
@@ -69,6 +88,8 @@ def build():
         target = DOCS / path(code) / "index.html"
         target.parent.mkdir(exist_ok=True)
         target.write_text(page)
+    (DOCS / "sitemap.xml").write_text(sitemap())
+    (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {ADDRESS}sitemap.xml\n")
 
 
 build()

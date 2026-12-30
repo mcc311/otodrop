@@ -5,8 +5,21 @@ import SwiftUI
 /// but this one also opens when someone opens the app again.
 @MainActor
 final class MenuBarPanel: NSObject, NSWindowDelegate {
-    private final class Window: NSPanel {
+    enum Key: UInt16 { case enter = 36, keypadEnter = 76, escape = 53, left = 123, right = 124, down = 125, up = 126 }
+
+    final class Window: NSPanel {
+        /// Sees these keys before the text field does. True = done with it.
+        var press: ((_ key: Key, _ command: Bool) -> Bool)?
+
         override var canBecomeKey: Bool { true }   // for typing
+        override func sendEvent(_ event: NSEvent) {
+            if event.type == .keyDown, event.modifierFlags.isDisjoint(with: [.option, .control, .shift]), let key = Key(rawValue: event.keyCode),
+               (firstResponder as? NSTextView)?.hasMarkedText() != true {   // the keys belong to the input method, for example for Chinese
+                if event.isARepeat, key == .enter || key == .keypadEnter { return }   // holding Return must not start a download
+                if press?(key, event.modifierFlags.contains(.command)) == true { return }
+            }
+            super.sendEvent(event)
+        }
         override func cancelOperation(_ sender: Any?) { close() }
     }
 
@@ -17,8 +30,9 @@ final class MenuBarPanel: NSObject, NSWindowDelegate {
     private let launched = Date()
     private var changes: AnyCancellable?
 
-    init(content: some View) {
+    init(content: some View, press: ((_ key: Key, _ command: Bool) -> Bool)? = nil) {
         super.init()
+        window.press = press
         item.button?.target = self
         item.button?.action = #selector(toggle)
         item.button?.sendAction(on: .leftMouseDown)

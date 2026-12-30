@@ -45,6 +45,23 @@ final class ScreenshotTests: XCTestCase {
             store.jobs = [running, done]; store.activeCount = 1
             let left = await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {}))
             try save(left, to: output.appendingPathComponent("panel.\(language).png"))   // for the website
+            if ["en", "zh-Hant", "de"].contains(language) {
+                let real = PanelModel(loader: Loader(sample: sample), clipboard: { nil })
+                real.text = "big buck bunny"
+                let words = await draw(Panel(downloads: store, model: real, preferences: preferences, updater: updater, openSettings: {}))
+                real.startSearch()
+                await eventually(upTo: 12) { if case .results = real.fetch { return true }; return false }
+                real.select(1)
+                _ = await draw(Panel(downloads: store, model: real, preferences: preferences, updater: updater, openSettings: {}))
+                try save(compose(words, await draw(Panel(downloads: store, model: real, preferences: preferences, updater: updater, openSettings: {}))), to: output.appendingPathComponent("search.\(language).png"))
+                real.select(99)
+                try save(await draw(Panel(downloads: store, model: real, preferences: preferences, updater: updater, openSettings: {})), to: output.appendingPathComponent("more.\(language).png"))
+            }
+            if language == "zh-Hant" {
+                model.youTubeSelected = true
+                try save(await draw(Panel(downloads: store, model: model, preferences: preferences, updater: updater, openSettings: {})), to: output.appendingPathComponent("youtube.\(language).png"))
+                model.youTubeSelected = false
+            }
             preferences.options.video = true
             let right = await draw(SettingsView(preferences: preferences, updater: updater))
             if ["zh-Hant", "de", "ru"].contains(language) {

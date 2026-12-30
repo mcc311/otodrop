@@ -11,28 +11,25 @@ struct SettingsView: View {
             general
         }
         .formStyle(.grouped)
-        .frame(width: 400, height: 420)
+        .frame(width: 400, height: 500)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in login.refresh() }
     }
 
     private var downloads: some View {
         Section(L("Downloads")) {
-            Picker(L("Format"), selection: $preferences.options.video) {
-                Text(L("Audio (MP3)")).tag(false)
-                Text(L("Video (MP4)")).tag(true)
+            Picker(L("Audio (MP3)"), selection: $preferences.options.quality) {
+                ForEach(DownloadOptions.qualities, id: \.self) { Text(DownloadOptions.name(ofQuality: $0)).tag($0) }
             }
-            .pickerStyle(.segmented)
-            if preferences.options.video {
-                Picker(L("Resolution"), selection: $preferences.options.height) {
-                    ForEach(DownloadOptions.heights, id: \.self) { Text(DownloadOptions.name(ofHeight: $0)).tag($0) }
-                }
-                Text(L("If a video doesn’t have this resolution, the closest one is used. QuickTime may not play videos above 1080p."))
-                    .font(.caption).foregroundStyle(.secondary)
-            } else {
-                Picker(L("Quality"), selection: $preferences.options.quality) {
-                    ForEach(DownloadOptions.qualities, id: \.self) { Text(DownloadOptions.name(ofQuality: $0)).tag($0) }
-                }
+            Picker(L("Video (MP4)"), selection: $preferences.options.height) {
+                ForEach(DownloadOptions.heights, id: \.self) { Text(DownloadOptions.name(ofHeight: $0)).tag($0) }
             }
+            Text(L("If a video doesn’t have this resolution, the closest one is used. QuickTime may not play videos above 1080p."))
+                .font(.caption).foregroundStyle(.secondary)
+            Picker(L("Subtitles"), selection: $preferences.options.subtitles) {
+                ForEach(Subtitles.Place.allCases, id: \.self) { Text($0.name).tag($0) }
+            }
+            Text(L("For videos, in the language spoken. If nobody uploaded subtitles, YouTube’s automatic ones are used."))
+                .font(.caption).foregroundStyle(.secondary)
             saveLocation
         }
     }

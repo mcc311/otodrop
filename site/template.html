@@ -2,12 +2,17 @@
 <html lang="{{code}}">
 <head>
 <meta charset="utf-8">
-<title>OtoDrop</title>
+<title>{{pageTitle}}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{description}}">
-<meta property="og:title" content="OtoDrop">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OtoDrop">
+<meta property="og:url" content="https://otodrop.mcc311.me/{{path}}">
+<meta property="og:title" content="{{pageTitle}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:image" content="https://otodrop.mcc311.me/{{screenshot}}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{data}}</script>
 <link rel="canonical" href="https://otodrop.mcc311.me/{{path}}">
 {{alternates}}
 <link rel="icon" href="{{root}}icon.png">
@@ -27,7 +32,7 @@
       <a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">{{download}}</a>
       <p class="small">{{requirements}}</p>
     </div>
-    <div class="peek"><img class="panel" src="{{root}}panels/{{code}}.jpg" width="680" height="1017" alt="{{panel}}"></div>
+    <div class="peek"><img class="panel" src="{{root}}panels/{{code}}.jpg" width="680" height="999" alt="{{panel}}"></div>
   </div>
 </header>
 <main>
@@ -44,7 +49,7 @@
       <span class="name">OtoDrop</span><svg class="menu" viewBox="0 0 14 12"><path d="M4 1.5h9M4 6h9M4 10.5h9M1 1.5h.01M1 6h.01M1 10.5h.01"/></svg>
       <div class="field"><span class="hint">{{appField}}</span><span class="url">https://www.youtube.com/watch?v=aqz-KE-bpKQ</span></div>
       <div class="reading"><div class="track"><i></i></div>{{appReading}}</div>
-      <div class="found"><img src="{{root}}cover.jpg" width="312" height="176" alt="" loading="lazy"><b>Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film</b><small>Blender</small><span class="get">{{appButton}}</span></div>
+      <div class="found"><img src="{{root}}cover.jpg" width="312" height="176" alt="" loading="lazy"><b>Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film</b><small>Blender</small><span class="gets"><span class="get">{{appButton}}</span><span class="get">{{appButtonVideo}}</span></span></div>
       <div class="job"><img src="{{root}}cover.jpg" width="64" height="36" alt="" loading="lazy"><div><span>Big Buck Bunny…dation Short Film</span><div class="track"><i></i></div><small data-progress="{{appProgress}}" data-done="{{appDone}}"></small></div></div>
     </div>
     <div class="file"><img src="{{root}}cover.jpg" width="107" height="60" alt="" loading="lazy"><b>Big Buck Bunny.mp3</b></div>

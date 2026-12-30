@@ -11,6 +11,8 @@ final class DownloadJob: ObservableObject, Identifiable {
     @Published var progress = 0.0
     @Published var state: State = .running
     @Published var file: String?
+    /// Why a finished video has no subtitles, if they were wanted
+    @Published var note: String?
     var task: Task<Void, Never>?
 
     init(_ preview: VideoPreview, _ options: DownloadOptions) {
@@ -31,6 +33,7 @@ final class DownloadJob: ObservableObject, Identifiable {
             // Video downloads as separate picture and sound files: picture is the first 90%, sound the last 10%
             if !options.video { progress = part }
             else { progress = soundOnly ? 0.9 + part * 0.1 : part * 0.9 }
+        case .subtitlesFailed: if options.wantsSubtitles { note = L("Couldn’t get the subtitles") }
         case .error: break
         }
     }

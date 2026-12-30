@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OtoDrop</title>
+<title>OtoDrop: Free YouTube to MP3 and MP4 Downloader for Mac</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A free Mac menu bar app that saves YouTube videos as MP3 or MP4.">
-<meta property="og:title" content="OtoDrop">
-<meta property="og:description" content="A free Mac menu bar app that saves YouTube videos as MP3 or MP4.">
+<meta name="description" content="A free, open-source Mac menu bar app that saves YouTube videos as MP3 or MP4. Search, download and get subtitles, with no ads or account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OtoDrop">
+<meta property="og:url" content="https://otodrop.mcc311.me/">
+<meta property="og:title" content="OtoDrop: Free YouTube to MP3 and MP4 Downloader for Mac">
+<meta property="og:description" content="A free, open-source Mac menu bar app that saves YouTube videos as MP3 or MP4. Search, download and get subtitles, with no ads or account.">
 <meta property="og:image" content="https://otodrop.mcc311.me/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OtoDrop", "description": "A free, open-source Mac menu bar app that saves YouTube videos as MP3 or MP4. Search, download and get subtitles, with no ads or account.", "url": "https://otodrop.mcc311.me/", "inLanguage": "en", "image": "https://otodrop.mcc311.me/icon.png", "screenshot": "https://otodrop.mcc311.me/screenshot.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS 14 or later", "downloadUrl": "https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg", "sameAs": "https://github.com/mcc311/otodrop", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="canonical" href="https://otodrop.mcc311.me/">
 <link rel="alternate" hreflang="en" href="https://otodrop.mcc311.me/">
 <link rel="alternate" hreflang="zh-Hant" href="https://otodrop.mcc311.me/zh-Hant/">
@@ -51,7 +56,7 @@
       <a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">Download for Mac</a>
       <p class="small">Needs macOS 14 or later. Works on Apple silicon and Intel.</p>
     </div>
-    <div class="peek"><img class="panel" src="panels/en.jpg" width="680" height="1017" alt="The OtoDrop panel with a video preview, a download button and two downloads"></div>
+    <div class="peek"><img class="panel" src="panels/en.jpg" width="680" height="999" alt="The OtoDrop panel with a video preview, a download button and two downloads"></div>
   </div>
 </header>
 <main>
@@ -66,16 +71,16 @@
     <div class="browser"><div class="address"><svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7.5" rx="1.8"/><path d="M3.3 6V4a2.7 2.7 0 0 1 5.4 0v2"/></svg><span class="link"><em></em><span>youtube.com/watch?v=aqz-KE-bpKQ</span></span></div></div>
     <div class="app">
       <span class="name">OtoDrop</span><svg class="menu" viewBox="0 0 14 12"><path d="M4 1.5h9M4 6h9M4 10.5h9M1 1.5h.01M1 6h.01M1 10.5h.01"/></svg>
-      <div class="field"><span class="hint">Paste a YouTube link</span><span class="url">https://www.youtube.com/watch?v=aqz-KE-bpKQ</span></div>
+      <div class="field"><span class="hint">Paste a link or search YouTube</span><span class="url">https://www.youtube.com/watch?v=aqz-KE-bpKQ</span></div>
       <div class="reading"><div class="track"><i></i></div>Reading video information…</div>
-      <div class="found"><img src="cover.jpg" width="312" height="176" alt="" loading="lazy"><b>Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film</b><small>Blender</small><span class="get">Download MP3 · Best</span></div>
+      <div class="found"><img src="cover.jpg" width="312" height="176" alt="" loading="lazy"><b>Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film</b><small>Blender</small><span class="gets"><span class="get">Download MP3</span><span class="get">Download MP4</span></span></div>
       <div class="job"><img src="cover.jpg" width="64" height="36" alt="" loading="lazy"><div><span>Big Buck Bunny…dation Short Film</span><div class="track"><i></i></div><small data-progress="Downloading %d%" data-done="Done · MP3"></small></div></div>
     </div>
     <div class="file"><img src="cover.jpg" width="107" height="60" alt="" loading="lazy"><b>Big Buck Bunny.mp3</b></div>
     <svg class="pointer" viewBox="-2 -2 20 28"><path d="M0 0v21.3l5-4.5 3.2 7.4 3.6-1.5-3.3-7.4h6.7z"/></svg>
   </div>
   <div class="words"><h2>How to use it</h2><ol>
-    <li><h3>Copy</h3><span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>C</kbd></span><p>Copy a YouTube link, then click the note in your menu bar.</p></li>
+    <li><h3>Copy</h3><span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>C</kbd></span><p>Copy a YouTube link, then click the note in your menu bar. Or type a few words there to search.</p></li>
     <li><h3>Paste</h3><span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>V</kbd></span><p>Check the cover, title and length to make sure it’s the right video.</p></li>
     <li><h3>Download</h3><p>The file goes to Downloads, or a folder you pick, with its cover and title.</p></li>
   </ol></div>
@@ -83,8 +88,8 @@
 <section class="band page features"><div class="wrap"><h2>Features</h2><div class="tiles">
   <div class="tile formats"><div class="picker"><div class="switch"><button type="button" aria-pressed="true">MP3</button><button type="button" aria-pressed="false">MP4</button></div>
       <div class="choices"><ul><li>Best</li><li>320 kbps</li><li>192 kbps</li><li>128 kbps</li></ul><ul><li>Highest</li><li>4K</li><li>1440p</li><li>1080p</li><li>720p</li><li>480p</li></ul></div></div>
-    <h3>MP3 or MP4</h3><p>MP3 up to 320 kbps. MP4 from 480p up to the best quality the video has.</p></div>
-  <div class="tile tongues"><div class="cycle" aria-hidden="true"><span lang="en">Download MP3 · Best</span><span lang="zh-Hant">下載 MP3 · 最佳</span><span lang="zh-Hans">下载 MP3 · 最佳</span><span lang="ja">ダウンロード：MP3 · 最高</span><span lang="ko">다운로드: MP3 · 최상</span><span lang="es">Descargar MP3 · Máxima</span><span lang="fr">Télécharger MP3 · Maximale</span><span lang="de">Laden: MP3 · Beste</span><span lang="it">Scarica MP3 · Massima</span><span lang="pt-BR">Baixar MP3 · Máxima</span><span lang="ru">Скачать: MP3 · Лучшее</span></div><h3>11 languages</h3><p>English, Traditional and Simplified Chinese, Japanese, Korean, Spanish, French, German, Italian, Portuguese and Russian.</p></div>
+    <h3>MP3 or MP4</h3><p>MP3 up to 320 kbps. MP4 from 480p up to the best quality the video has. Subtitles are optional.</p></div>
+  <div class="tile tongues"><div class="cycle" aria-hidden="true"><span lang="en">Download MP3</span><span lang="zh-Hant">下載 MP3</span><span lang="zh-Hans">下载 MP3</span><span lang="ja">MP3をダウンロード</span><span lang="ko">MP3 다운로드</span><span lang="es">Descargar MP3</span><span lang="fr">Télécharger MP3</span><span lang="de">MP3 laden</span><span lang="it">Scarica MP3</span><span lang="pt-BR">Baixar MP3</span><span lang="ru">Скачать MP3</span></div><h3>11 languages</h3><p>English, Traditional and Simplified Chinese, Japanese, Korean, Spanish, French, German, Italian, Portuguese and Russian.</p></div>
   <div class="tile private"><h3>No account, ads or tracking</h3><p>When you open the panel, OtoDrop checks your clipboard for a YouTube link. It ignores anything else.</p><div class="pasted" aria-hidden="true">https://www.youtube.com/watch?v=aqz-KE-bpKQ</div></div>
   <div class="tile open"><a href="https://github.com/mcc311/otodrop">github.com/mcc311/otodrop</a><h3>Open source</h3><p>The code is on GitHub under the MIT License, and the app is notarized by Apple.</p></div>
 </div><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div></div></section>

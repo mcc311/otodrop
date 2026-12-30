@@ -37,6 +37,37 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(YtDlpCommand.format(DownloadOptions(video: true, height: 0)).contains("res,fps,vcodec:h264,acodec:aac"))
     }
 
+    func testSearchOpensYouTubesOwnPage() {
+        XCTAssertEqual(searchWords("  piano\n music "), "piano music")
+        for link in ["https://a.com/b", "www.youtube.com", " "] { XCTAssertNil(searchWords(link), link) }
+        XCTAssertEqual(searchPage("鋼琴 a&b=c+d").absoluteString, "https://www.youtube.com/results?search_query=%E9%8B%BC%E7%90%B4%20a%26b%3Dc%2Bd")
+    }
+
+    func testChoosesOneTrackInTheLanguageSpoken() {
+        func chosen(_ json: String) -> Subtitles? { Subtitles(info: Data(json.utf8)) }
+        let automatic = #""automatic_captions":{"ab":[],"en":[],"ja":[],"ja-orig":[]}"#
+        XCTAssertEqual(chosen(#"{"language":"ja","subtitles":{"en":[],"ja":[],"zh-Hant":[]},\#(automatic)}"#), Subtitles(track: "ja", automatic: false))
+        XCTAssertEqual(chosen(#"{"language":"ja","subtitles":{"en":[]},\#(automatic)}"#), Subtitles(track: "ja-orig", automatic: true), "a translation is not the original")
+        XCTAssertEqual(chosen(#"{"subtitles":{},\#(automatic)}"#), Subtitles(track: "ja-orig", automatic: true))
+        XCTAssertEqual(chosen(#"{"language":"zh-TW","subtitles":{"zh-Hans":[],"zh-Hant":[]}}"#)?.track, "zh-Hant")
+        XCTAssertEqual(chosen(#"{"language":"en-US","subtitles":{"de":[],"en-GB":[]}}"#)?.track, "en-GB")
+        XCTAssertEqual(chosen(#"{"language":null,"subtitles":{"de":[],"en":[]}}"#)?.track, "en")
+        XCTAssertEqual(chosen(#"{"language":null,"subtitles":{"de":[],"live_chat":[]}}"#)?.track, "de")
+        for none in ["{}", "nonsense", #"{"language":"ja","subtitles":{"en":[]}}"#, #"{"subtitles":{".*":[]}}"#] { XCTAssertNil(chosen(none), none) }
+    }
+
+    func testSubtitleCommand() {
+        let folder = URL(fileURLWithPath: "/d"), temporary = URL(fileURLWithPath: "/t")
+        func command(_ place: Subtitles.Place, automatic: Bool = false) -> [String] {
+            YtDlpCommand.download("URL", DownloadOptions(video: true, subtitles: place), to: folder, temporary: temporary, info: nil, subtitles: Subtitles(track: "ja", automatic: automatic))
+        }
+        XCTAssertFalse(command(.off).contains { $0.contains("sub") })
+        XCTAssertTrue(command(.video).contains("--embed-subs") && command(.video).contains("subtitle:/t"), "only the copy inside the video stays")
+        XCTAssertFalse(command(.file).contains("--embed-subs") || command(.file).contains("subtitle:/t"))
+        XCTAssertTrue(command(.file).contains("--write-subs") && command(.file, automatic: true).contains("--write-auto-subs"))
+        XCTAssertEqual(command(.file).suffix(2), ["--", "URL"])
+    }
+
     func testReadsProgressLines() {
         XCTAssertEqual(YtDlpEvent(line: "@P  42.5% avc1"), .progress(0.425, soundOnly: false))
         XCTAssertEqual(YtDlpEvent(line: "@P 100% none"), .progress(1, soundOnly: true))
@@ -44,8 +75,11 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(YtDlpEvent(line: "@F /a b.mp3"), .file("/a b.mp3"))
         XCTAssertEqual(YtDlpEvent(line: "@C"), .converting)
         XCTAssertEqual(YtDlpEvent(line: "ERROR: Video unavailable"), .error("Video unavailable"))
+        XCTAssertEqual(YtDlpEvent(line: "WARNING: Unable to download video subtitles for 'en': HTTP Error 429"), .subtitlesFailed)
+        XCTAssertNil(YtDlpEvent(line: "WARNING: something else"))
         XCTAssertNil(YtDlpEvent(line: "[info] something"))
         XCTAssertNil(YtDlpEvent(line: "@P N/A none"))
+        XCTAssertNil(YtDlpEvent(line: "@P 100% NA"), "subtitles don't move the progress bar")
     }
 
     @MainActor func testVideoProgressCoversPictureThenSound() {
@@ -59,7 +93,7 @@ final class ModelTests: XCTestCase {
     @MainActor func testPreferencesAreSavedAndChecked() {
         let defaults = freshDefaults(self)
         let preferences = Preferences(defaults: defaults)
-        preferences.options = DownloadOptions(video: true, height: 720, quality: "128K")
+        preferences.options = DownloadOptions(video: true, height: 720, quality: "128K", subtitles: .file)
         XCTAssertEqual(Preferences(defaults: defaults).options, preferences.options)
         XCTAssertEqual(preferences.folder.lastPathComponent, "Downloads")
         preferences.folder = URL(fileURLWithPath: "/Volumes/My Drive/音樂")

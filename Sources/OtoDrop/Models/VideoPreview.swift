@@ -6,11 +6,16 @@ struct VideoPreview {
     let channel: String
     let duration: String
     let coverURL: URL?
-    let info: Data          // full yt-dlp info, reused for the download
+    let info: Data?         // full yt-dlp info, reused for the download; nil = not read yet
     var cover: NSImage?
 }
 
 extension VideoPreview {
+    /// What a search already tells about a video
+    init(_ result: SearchResult) {
+        self.init(url: result.url, title: result.title, channel: result.channel, duration: result.duration, coverURL: result.coverURL, info: nil)
+    }
+
     /// Reads the output of `yt-dlp -J`
     init(info: Data, url: String) throws {
         guard let video = try? JSONSerialization.jsonObject(with: info) as? [String: Any] else {
