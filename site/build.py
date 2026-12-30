@@ -46,12 +46,57 @@ def app_data(code, text, screenshot):
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
 
+# Guides, and the languages each one is written in: guides/<name>.<language>.html, starting with its title and description
+GUIDES = {name: ["en", "zh-Hant"] for name in ["youtube-to-mp3", "youtube-subtitles", "download-failed"]}
+
+
+def guide_path(name, code): return f"{path(code)}guide/{name}/"
+
+
+def read_guide(name, code):
+    about, article = (SITE / f"guides/{name}.{code}.html").read_text().removeprefix("<!--").split("-->\n", 1)
+    return json.loads(about), article.strip()
+
+
+def guide_links(code):
+    return "".join(f'<a href="guide/{name}/">{html.escape(read_guide(name, code)[0]["link"])}</a>' for name, codes in GUIDES.items() if code in codes)
+
+
+def other_guides(name, code, base):
+    return "".join(f'<li><a href="{base}{guide_path(other, code)}">{html.escape(read_guide(other, code)[0]["link"])}</a></li>'
+                   for other, codes in GUIDES.items() if code in codes and other != name)
+
+
+def alternates(codes, address):
+    return "\n".join(f'<link rel="alternate" hreflang="{c}" href="{address(c)}">' for c in [*codes, "x-default"])
+
+
+def build_guides():
+    template = (SITE / "guide.html").read_text()
+    for name, codes in GUIDES.items():
+        def address(code): return ADDRESS + guide_path(name, "en" if code == "x-default" else code)
+        for code in codes:
+            about, article = read_guide(name, code)
+            text = json.loads((SITE / f"text/{code}.json").read_text())
+            base = "../" * guide_path(name, code).count("/")
+            values = {key: html.escape(value) for key, value in (text | about).items()} | {
+                "code": code, "base": base, "home": base + path(code), "address": address(code), "alternates": alternates(codes, address),
+                "policy": "PRIVACY.zh-Hant.md" if code == "zh-Hant" else "PRIVACY.md", "policyLanguage": "zh-Hant" if code == "zh-Hant" else "en",
+                "screenshot": f"screenshot.{code}.png" if (DOCS / f"screenshot.{code}.png").exists() else "screenshot.png",
+                "article": article.replace("{{base}}", base), "otherGuides": {"zh-Hant": "其他說明"}.get(code, "More guides"), "others": other_guides(name, code, base),
+                "options": "".join(f'<option lang="{c}" value="{base}{guide_path(name, c)}"{" selected" if c == code else ""}>{NAMES[c]}</option>' for c in codes)}
+            target = DOCS / guide_path(name, code) / "index.html"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template))
+
+
 def sitemap():
-    links = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{ADDRESS}{path(c)}"/>' for c in NAMES)
-    links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{ADDRESS}"/>'
-    pages = "\n".join(f"<url><loc>{ADDRESS}{path(c)}</loc>{links}</url>" for c in NAMES)
+    def pages(codes, path):
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{ADDRESS}{path("en" if c == "x-default" else c)}"/>' for c in [*codes, "x-default"])
+        return [f"<url><loc>{ADDRESS}{path(c)}</loc>{links}</url>" for c in codes]
+    urls = pages(NAMES, path) + [url for name, codes in GUIDES.items() for url in pages(codes, lambda c: guide_path(name, c))]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{pages}\n</urlset>\n')
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
 
 
 def path(code): return "" if code == "en" else code + "/"
@@ -77,8 +122,8 @@ def build():
             "code": code, "path": path(code), "root": root,
             "screenshot": own_screenshot.name if own_screenshot.exists() else "screenshot.png",
             "data": app_data(code, text, own_screenshot.name if own_screenshot.exists() else "screenshot.png"),
-            "alternates": "\n".join(f'<link rel="alternate" hreflang="{c}" href="{ADDRESS}{path(c)}">' for c in NAMES)
-                          + f'\n<link rel="alternate" hreflang="x-default" href="{ADDRESS}">',
+            "alternates": alternates(NAMES, lambda c: ADDRESS + path("en" if c == "x-default" else c)),
+            "guides": guide_links(code),
             "detect": DETECT % json.dumps(list(NAMES)) if code == "en" else "",
             # The download button in every language, this one first
             "buttons": "".join(f'<span lang="{c}">{html.escape(app_text(c)["appButton"])}</span>' for c in sorted(NAMES, key=lambda c: c != code)),
@@ -88,6 +133,7 @@ def build():
         target = DOCS / path(code) / "index.html"
         target.parent.mkdir(exist_ok=True)
         target.write_text(page)
+    build_guides()
     (DOCS / "sitemap.xml").write_text(sitemap())
     (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {ADDRESS}sitemap.xml\n")
 

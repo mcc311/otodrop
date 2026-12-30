@@ -81,6 +81,33 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The pictures in the guides on the website
+    func testDrawGuidePictures() async throws {
+        guard let path = ProcessInfo.processInfo.environment["OTODROP_SCREENSHOTS"] else { throw XCTSkip("only on request") }
+        let output = URL(fileURLWithPath: path)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        NSApplication.shared.appearance = NSAppearance(named: .aqua)
+        Localization.bundle = Bundle(path: project.appendingPathComponent("lang").path)!
+        defer { Localization.bundle = .main; Localization.language = "" }
+        let image = try await NSImage(data: URLSession.shared.data(from: URL(string: "https://i.ytimg.com/vi/aqz-KE-bpKQ/mqdefault.jpg")!).0)
+        let sample = VideoPreview(url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
+                                  channel: "Blender", duration: "10:35", coverURL: nil, info: Data(), cover: image)
+        let tools = try fakeTools(self, python: ""), store = DownloadStore(ytDlp: YtDlp(tools: tools), folder: { output })
+        let updater = Updater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), appReleases: GitHubReleases(repository: "mcc311/otodrop"), appVersion: projectVersion, defaults: freshDefaults(self))
+        let downloads = try temporaryFolder(self).appendingPathComponent("Downloads")
+        try FileManager.default.createDirectory(at: downloads, withIntermediateDirectories: true)
+        for language in ["en", "zh-Hant"] {
+            let preferences = Preferences(defaults: freshDefaults(self))
+            preferences.language = language
+            preferences.options.subtitles = .video
+            if language == "en" { preferences.folder = downloads }   // the real one has a name in the Mac's language
+            try save(await draw(SettingsView(preferences: preferences, updater: updater)), to: output.appendingPathComponent("subtitles.\(language).png"))
+            let failed = DownloadJob(sample, DownloadOptions())
+            failed.state = .failed("unable to download video data: HTTP Error 403: Forbidden")
+            try save(await draw(JobRow(job: failed, downloads: store).padding(14).frame(width: 340)), to: output.appendingPathComponent("failed-download.\(language).png"))
+        }
+    }
+
     private func draw(_ view: some View) async -> NSBitmapImageRep {
         let host = NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)).environment(\.controlActiveState, .key))
         host.frame.size = host.fittingSize

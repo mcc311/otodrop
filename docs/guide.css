@@ -1,0 +1,24 @@
+/* Articles under guide/. The colors, header and footer come from style.css. */
+.guide-top { color: #fff; background: linear-gradient(100deg, #ef6a45 0%, #d8325d 48%, #92246f 100%); }
+article { max-width: 720px; margin-inline: auto; padding: clamp(36px, 6vw, 72px) max(5vw, 18px); box-sizing: content-box; }
+@media (max-width: 800px) { article { box-sizing: border-box; } }
+article h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.12; }
+article header p { margin-top: 18px; font-size: 20px; color: var(--soft); text-wrap: pretty; }
+article h2 { margin-top: 52px; font-size: clamp(24px, 3vw, 30px); scroll-margin-top: 24px; }
+article h3 { margin-top: 28px; }
+article :is(p, ol, ul, table, pre) { margin-top: 14px; }
+article h3 + p { margin-top: 6px; }
+article :is(ol, ul) { padding-left: 1.4em; } article li + li { margin-top: 10px; }
+article ::marker { color: var(--pink); font-weight: 600; }
+article a { color: #b01f4c; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+table :is(th, td) { padding: 11px 14px 11px 0; border-bottom: 1px solid #ecdde3; text-align: left; vertical-align: top; }
+tbody th { font-weight: 400; color: var(--soft); white-space: nowrap; }
+pre { padding: 18px 20px; border-radius: 14px; background: #fbf1ee; font: 14.5px/1.55 ui-monospace, monospace; overflow-x: auto; }
+figure { margin: 30px 0 0; } figure img { display: block; width: min(100%, 440px); height: auto; margin-inline: auto; border-radius: 14px; box-shadow: 0 10px 34px rgb(43 15 34 / .16); }
+figcaption { margin-top: 12px; font-size: 14px; color: var(--soft); text-align: center; }
+article figure + p { margin-top: 28px; }
+.tall img { width: min(100%, 320px); }
+article .rights { margin-top: 44px; font-size: 14px; color: var(--soft); }
+.get-app { color: #fff; background: var(--dark); } .get-app > div { max-width: 1120px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+.get-app h2 { font-size: clamp(24px, 3vw, 32px); } .get-app p { margin-top: 6px; } .get-app footer p { margin-top: 6px; }
