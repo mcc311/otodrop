@@ -2,7 +2,7 @@
 
 OtoDrop's own code is under the [MIT License](https://github.com/mcc311/otodrop/blob/main/LICENSE). The app also includes the software below, each under its own license. The full license texts are in `OtoDrop.app/Contents/Resources/licenses`, and in [`tools/licenses`](https://github.com/mcc311/otodrop/tree/main/tools/licenses) in the source code.
 
-Versions are those in OtoDrop 1.3.1.
+Versions are those in OtoDrop 1.3.2.
 
 | Software | Version | License | License text |
 | --- | --- | --- | --- |

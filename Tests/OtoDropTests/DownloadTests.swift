@@ -46,6 +46,44 @@ final class DownloadTests: XCTestCase {
         XCTAssertEqual(store.jobs[0].state, .failed("Video unavailable"))
     }
 
+    /// Counts its runs, and refuses the links that the preview fetched
+    private func refusing(_ always: Bool, _ error: String = "unable to download video data: HTTP Error 403: Forbidden") throws -> (script: String, runs: () -> Int) {
+        let log = try temporaryFolder(self).appendingPathComponent("runs")
+        let refuse = "echo '@P 40% none'; echo 'ERROR: \(error)' >&2; exit 1"
+        let script = "echo run >> '\(log.path)'; case \"$*\" in *--load-info-json*) \(refuse);; esac; \(always ? refuse : "echo '@F /tmp/a.mp3'")"
+        return (script, { ((try? String(contentsOf: log, encoding: .utf8)) ?? "").split(separator: "\n").count })
+    }
+    private let previewed = VideoPreview(url: "https://youtu.be/a", title: "", channel: "", duration: "", coverURL: nil, info: Data("{}".utf8))
+
+    func testAnExpiredLinkIsFetchedAgain() async throws {
+        let (script, runs) = try refusing(false), (store, _) = try store(script)
+        store.start(previewed, DownloadOptions(video: true, subtitles: .video))
+        await eventually { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs.map(\.state), [.done])
+        XCTAssertEqual(store.jobs[0].note, L("No subtitles"), "still said after the second attempt")
+        XCTAssertEqual(store.jobs[0].file, "/tmp/a.mp3")
+        XCTAssertEqual(runs(), 2)
+    }
+
+    func testARefusedLinkIsTriedOnlyOnceMore() async throws {
+        let (script, runs) = try refusing(true), (store, _) = try store(script)
+        store.start(previewed, DownloadOptions())
+        await eventually { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs[0].state, .failed("unable to download video data: HTTP Error 403: Forbidden"))
+        XCTAssertEqual(runs(), 2)
+        store.retry(store.jobs[0])   // already uses new links
+        await eventually { store.activeCount == 0 }
+        XCTAssertEqual(runs(), 3)
+    }
+
+    func testOtherErrorsAreNotTriedAgain() async throws {
+        let (script, runs) = try refusing(false, "HTTP Error 429: Too Many Requests"), (store, _) = try store(script)
+        store.start(previewed, DownloadOptions())
+        await eventually { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs[0].state, .failed("HTTP Error 429: Too Many Requests"))
+        XCTAssertEqual(runs(), 1)
+    }
+
     func testUsesTheChosenFolderAndNeverCreatesAMissingOne() async throws {
         let first = try temporaryFolder(self).appendingPathComponent("My Music"), missing = first.appendingPathComponent("Unplugged drive")
         try FileManager.default.createDirectory(at: first, withIntermediateDirectories: true)

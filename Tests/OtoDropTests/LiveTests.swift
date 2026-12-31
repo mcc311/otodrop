@@ -42,6 +42,27 @@ final class LiveTests: XCTestCase {
         } catch { XCTAssertTrue(error is UserError, "\(error)") }
     }
 
+    /// Changes the links in what the preview fetched, so YouTube refuses them like expired ones
+    func testRecoversFromRefusedLinks() async throws {
+        let folder = try temporaryFolder(self), ytDlp = YtDlp(tools: Tools(bundled: bundled, updates: folder.appendingPathComponent("updates")))
+        let fresh = try await PreviewLoader(ytDlp: ytDlp).preview(of: "https://www.youtube.com/watch?v=jNQXAC9IVRw")
+        let text = String(decoding: try XCTUnwrap(fresh.info), as: UTF8.self)
+        let old = text.replacingOccurrences(of: #"([?&/]expire[=/])\d+"#, with: "$11700000000", options: .regularExpression)
+        XCTAssertNotEqual(old, text)
+        let info = folder.appendingPathComponent("old.json")
+        try Data(old.utf8).write(to: info)
+        var lines: [String] = []
+        let status = try await ytDlp.stream(YtDlpCommand.download(fresh.url, DownloadOptions(), to: folder, temporary: folder, info: info)) { lines.append($0) }
+        print("REFUSED \(status) \(lines.filter { $0.contains("ERROR") || $0.contains("WARNING") })")
+        XCTAssertNotEqual(status, 0)
+        XCTAssertTrue(lines.contains { $0.hasPrefix("ERROR") && $0.contains("HTTP Error 403") })
+        let store = DownloadStore(ytDlp: ytDlp, folder: { folder })
+        store.start(VideoPreview(url: fresh.url, title: fresh.title, channel: "", duration: "", coverURL: nil, info: Data(old.utf8)), DownloadOptions())
+        await eventually(upTo: 60) { store.activeCount == 0 }
+        XCTAssertEqual(store.jobs[0].state, .done)
+        XCTAssertNotNil(store.jobs[0].file)
+    }
+
     func testSearches() async throws {
         for words in ["鋼琴 音樂", "big buck bunny", "how to tie a tie"] {
             let start = Date(), results = try await VideoSearch().videos(for: words)

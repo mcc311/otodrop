@@ -1,6 +1,6 @@
 cask "otodrop" do
-  version "1.3.1"
-  sha256 "a9ac13f4ff4295248c642748993dca446b150b7150a7f248bd05942b1466b4bd"
+  version "1.3.2"
+  sha256 "171824ea71cfa9a988c6f017c26147a31778e5636ecba719ff284dd2702676b4"
 
   url "https://github.com/mcc311/otodrop/releases/download/v#{version}/OtoDrop.dmg"
   name "OtoDrop"

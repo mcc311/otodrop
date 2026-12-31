@@ -54,22 +54,33 @@ final class DownloadStore: ObservableObject {
         }
         let info = reuseInfo ? known.flatMap { save($0, in: temporary) } : nil
         let subtitles = job.options.wantsSubtitles ? Subtitles(info: known) : nil
-        if job.options.wantsSubtitles, subtitles == nil { job.note = L("No subtitles") }
-        let arguments = YtDlpCommand.download(job.preview.url, job.options, to: folder, temporary: temporary, info: info, subtitles: subtitles)
-        var lastError: String?
+        func attempt(info: URL?) async throws {
+            job.startOver(note: job.options.wantsSubtitles && subtitles == nil ? L("No subtitles") : nil)
+            try await download(job, YtDlpCommand.download(job.preview.url, job.options, to: folder, temporary: temporary, info: info, subtitles: subtitles))
+        }
         do {
-            let status = try await ytDlp.stream(arguments) { line in
-                guard let event = YtDlpEvent(line: line) else { return }
-                if case .error(let message) = event { lastError = message }
-                job.apply(event)
+            do { try await attempt(info: info) }
+            catch let error as UserError where info != nil && job.active && error.isRefusedLink {
+                // The links from the preview expire after a few hours, so fetch new ones, once
+                try await attempt(info: nil)
             }
             guard job.active else { return }
-            guard status == 0, job.file != nil else { throw UserError(lastError ?? L("Download failed (code %d)", Int(status))) }
             job.progress = 1
             job.state = .done
         } catch {
             if job.active { job.state = .failed(error.localizedDescription) }
         }
+    }
+
+    private func download(_ job: DownloadJob, _ arguments: [String]) async throws {
+        var lastError: String?
+        let status = try await ytDlp.stream(arguments) { line in
+            guard let event = YtDlpEvent(line: line) else { return }
+            if case .error(let message) = event { lastError = message }
+            job.apply(event)
+        }
+        guard job.active else { return }
+        guard status == 0, job.file != nil else { throw UserError(lastError ?? L("Download failed (code %d)", Int(status))) }
     }
 
     private func save(_ info: Data, in folder: URL) -> URL? {
@@ -80,6 +91,11 @@ final class DownloadStore: ObservableObject {
             return file
         } catch { return nil }
     }
+}
+
+private extension UserError {
+    /// What YouTube answers when a download link has expired
+    var isRefusedLink: Bool { localizedDescription.contains("HTTP Error 403") }
 }
 
 extension URL {

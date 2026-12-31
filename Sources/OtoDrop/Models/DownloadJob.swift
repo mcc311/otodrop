@@ -23,6 +23,14 @@ final class DownloadJob: ObservableObject, Identifiable {
 
     var active: Bool { state == .running || state == .converting }
 
+    /// Before each attempt
+    func startOver(note: String?) {
+        state = .running
+        progress = 0
+        file = nil
+        self.note = note
+    }
+
     func apply(_ event: YtDlpEvent) {
         guard active else { return }
         switch event {
