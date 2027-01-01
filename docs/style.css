@@ -1,6 +1,6 @@
 /* Flat colors, the same red as on mcc311.me */
-:root { --ink: #1d1420; --soft: #5c4650; --paper: #fff; --cream: #fbeed9; --red: oklch(.608 .174 17.5); --deep: oklch(.414 .157 17.5); --moon: #ffd98a; --sky: #5fb7c4; --whale: #173d61; --sand: #fff3d6;   /* the four from cover.svg */
-  --wave: oklch(.53 .165 16); --tide: oklch(.45 .15 15); --deepest: oklch(.355 .12 14); --foam: oklch(.94 .03 20); color-scheme: light; }
+:root { --ink: #1d1420; --soft: #5c4650; --paper: #fff; --cream: #fbeed9; --red: oklch(.632 .2 18.5); --deep: oklch(.415 .165 18); --moon: #ffd98a; --sky: #5fb7c4; --whale: #173d61; --sand: #fff3d6;   /* the four from cover.svg */
+  --wave: oklch(.545 .19 17.5); --tide: oklch(.465 .17 17); --deepest: oklch(.37 .137 16); --foam: oklch(.94 .03 20); color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 -apple-system, sans-serif; overflow-x: clip; }
 a { color: inherit; text-underline-offset: 3px; }
@@ -34,8 +34,8 @@ h3 { font-size: 20px; font-weight: 600; }
 .peek { align-self: stretch; container-type: size; display: grid; place-items: end center; padding-bottom: 13cqh; }
 .art { width: min(100cqw, 80cqh, 460px); container-type: inline-size; position: relative; }
 .fall { position: relative; display: block; width: 62%; margin-inline: auto; fill: none; stroke: var(--deep); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.rings { position: absolute; left: -160cqw; top: -121cqw; width: 420cqw; fill: oklch(.632 .174 19); overflow: visible; }
-.rings circle:nth-child(2) { fill: oklch(.66 .172 21); } .rings circle:nth-child(3) { fill: oklch(.69 .168 24); } .rings circle:nth-child(4) { fill: oklch(.725 .158 28); }
+.rings { position: absolute; left: -160cqw; top: -121cqw; width: 420cqw; fill: oklch(.655 .2 19.5); overflow: visible; }
+.rings circle:nth-child(2) { fill: oklch(.68 .195 21.5); } .rings circle:nth-child(3) { fill: oklch(.707 .184 24); } .rings circle:nth-child(4) { fill: oklch(.738 .168 27.5); }
 .ring { position: absolute; left: -17cqw; top: 22cqw; width: 134cqw; height: 134cqw; border: 2.5cqw solid oklch(.8 .12 32); border-radius: 50%; opacity: 0; }
 /* The sea it drops into */
 /* Only the crests move, and only by a transform: nothing is drawn again for each frame */
@@ -245,7 +245,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 14px; color
   .features .tiles { display: flex; gap: 12px; margin: 18px calc(-1 * max(5vw, 18px)) 0; padding-inline: max(5vw, 18px); scroll-padding-inline: max(5vw, 18px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .features .tiles::-webkit-scrollbar { display: none; }
   .features .tile { flex: 0 0 min(84%, 360px); height: min(62vh, 440px); height: min(62svh, 440px); padding: 26px 24px; border-radius: 26px; scroll-snap-align: start; scroll-snap-stop: always; }
-  .tongues { background: oklch(.72 .13 18); }   /* lighter than the page behind it */
+  .tongues { background: oklch(.735 .145 18); }   /* lighter than the page behind it */
   .features .tile h3 { order: -2; margin-top: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; }
   .features .tile p { display: block; order: -1; margin-top: 10px; font-size: 17px; line-height: 1.5; }
   .features :is(.picker, .cycle, .open a) { margin: auto 0 0; }

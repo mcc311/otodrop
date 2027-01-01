@@ -1,7 +1,7 @@
 import AppKit
 
 /// Note + download arrow on a 100×100 grid (origin at bottom left)
-func strokeGlyph(_ c: CGContext, in r: CGRect, color: CGColor, width: CGFloat = 9) {
+func strokeGlyph(_ c: CGContext, in r: CGRect, color: CGColor, width: CGFloat = 9, baseline: Bool = true) {
     c.saveGState()
     c.translateBy(x: r.minX, y: r.minY)
     c.scaleBy(x: r.width / 100, y: r.height / 100)
@@ -16,8 +16,7 @@ func strokeGlyph(_ c: CGContext, in r: CGRect, color: CGColor, width: CGFloat = 
     c.addCurve(to: CGPoint(x: 72, y: 65), control1: CGPoint(x: 50, y: 79), control2: CGPoint(x: 76, y: 81))
     // Arrow
     c.move(to: CGPoint(x: 27, y: 48)); c.addLine(to: CGPoint(x: 48, y: 27)); c.addLine(to: CGPoint(x: 69, y: 48))
-    // Baseline
-    c.move(to: CGPoint(x: 23, y: 7)); c.addLine(to: CGPoint(x: 73, y: 7))
+    if baseline { c.move(to: CGPoint(x: 23, y: 7)); c.addLine(to: CGPoint(x: 73, y: 7)) }
     c.strokePath()
     c.restoreGState()
 }

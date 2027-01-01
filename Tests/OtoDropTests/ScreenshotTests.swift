@@ -139,7 +139,7 @@ final class ScreenshotTests: XCTestCase {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: picture)
-        NSColor(srgbRed: 0.840, green: 0.295, blue: 0.356, alpha: 1).setFill(); NSRect(origin: .zero, size: size).fill()
+        NSColor(srgbRed: 0.918, green: 0.270, blue: 0.349, alpha: 1).setFill(); NSRect(origin: .zero, size: size).fill()
         for (part, x) in [(left, margin), (right, margin + left.size.width + gap)] {
             let box = NSRect(x: x, y: size.height - margin - part.size.height, width: part.size.width, height: part.size.height)
             let outline = NSBezierPath(roundedRect: box, xRadius: 12, yRadius: 12)
