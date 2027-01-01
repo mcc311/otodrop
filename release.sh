@@ -1,6 +1,7 @@
 #!/bin/bash
 # Signs, notarizes and packages dist/OtoDrop.dmg, then updates the Homebrew cask. Uploads nothing to GitHub.
 # Needs SIGN_ID (Developer ID Application certificate). The notarytool profile defaults to "notary".
+# NOTARY_KEYCHAIN is the keychain file with that profile, if it is not in the default one, which cannot be read while the screen is locked.
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${SIGN_ID:?Set SIGN_ID}"
@@ -11,7 +12,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p dist
 
 notarize() {
-  xcrun notarytool submit "$1" --keychain-profile "${NOTARY_PROFILE:-notary}" --wait --timeout 9m | tee "$WORK/notary.log"
+  xcrun notarytool submit "$1" --keychain-profile "${NOTARY_PROFILE:-notary}" ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"} --wait --timeout 9m | tee "$WORK/notary.log"
   grep -q 'status: Accepted' "$WORK/notary.log"
 }
 

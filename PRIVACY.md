@@ -2,7 +2,7 @@
 
 English | [繁體中文](PRIVACY.zh-Hant.md)
 
-Last updated: 31 December 2026. Describes OtoDrop 1.3.2.
+Last updated: 1 January 2027. Describes OtoDrop 1.3.3.
 
 OtoDrop has no accounts, ads, analytics or crash reports. The developer receives nothing from the app. To do its job, it does contact YouTube and GitHub, and those services see your IP address, as with any website you visit.
 
