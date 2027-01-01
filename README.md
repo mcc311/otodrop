@@ -58,7 +58,7 @@ Details are in the [privacy policy](PRIVACY.md).
 
 ## Uninstall
 
-Quit OtoDrop, then drag it from Applications to the Trash. To remove its settings and other data too, delete the [files listed in the privacy policy](PRIVACY.md#what-stays-on-your-mac).
+Quit OtoDrop, then drag it from Applications to the Trash. To remove its settings and other data too, delete the [files listed in the privacy policy](PRIVACY.md#deleting-your-data).
 
 With Homebrew:
 

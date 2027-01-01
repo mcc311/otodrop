@@ -1,0 +1,11 @@
+---
+// A policy or a help page, from its text: the title and the summary on the site's color, then the sections with their names on the left.
+// The "picture" slot stands at the right end of the colored part.
+const html = await Astro.slots.render("default")
+const [head, ...sections] = html.replace(/[：:]<\/strong>/g, "</strong>").split(/(?=<h2)/)
+const parts = sections.map(text => { const end = text.indexOf("</h2>") + 5; return [text.slice(0, end), text.slice(end)] })
+---
+<div class="doc">
+  <div class="doc-head"><div class="doc-wrap"><div class="doc-title" set:html={head} /><slot name="picture" /></div></div>
+  <div class="doc-wrap doc-body">{parts.map(([title, text]) => <section><Fragment set:html={title} /><div set:html={text} /></section>)}</div>
+</div>

@@ -1,5 +1,6 @@
 ---
 // The first page: a note falls into the sea and becomes a file
+import WaveShape from "./WaveShape.astro"
 import Wave from "./Wave.astro"
 import Phrases from "./Phrases.astro"
 import Top from "./Top.astro"
@@ -14,7 +15,7 @@ const { t, languages } = Astro.props
       <a class="button" href="https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg">{t.download}</a>
       <p class="small">{t.requirements}</p>
     </div>
-    <div class="peek" role="img" aria-label="OtoDrop"><svg width="0" height="0" style="position:absolute"><defs><path id="wave" d="M0 26q80-36 160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0V60H0z"/></defs></svg>
+    <div class="peek" role="img" aria-label="OtoDrop"><WaveShape />
       <div class="art"><svg class="rings" viewBox="-100 -100 200 200"><circle r="98"/><circle r="74"/><circle r="52"/><circle r="32"/></svg><div class="ring"></div><Wave name="w1" /><Wave name="w2" /><svg class="fall" viewBox="18 5 60 73"><path d="M48 10v62M48 10c2 11 28 9 24 25M27 52l21 21 21-21"/></svg>
       <div class="saved"><img src="/cover.svg?v=2" width="107" height="60" alt=""><b>Whale Song<i><span>.mp3</span><span>.mp4</span></i></b></div><Wave name="w3" /></div></div>
   </div>

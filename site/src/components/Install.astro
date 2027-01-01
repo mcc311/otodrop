@@ -15,7 +15,7 @@ const { t } = Astro.props
       <div class="homebrew"><p>{t.homebrew} {t.homebrewText}</p><code>brew install --cask mcc311/tap/otodrop</code></div></div>
   </section>
   <footer><Wave name="w1" /><Wave name="w2" /><Wave name="w3" />
-    <nav>{guidesIn(t.code).map(guide => <a href={"/" + guide.path}>{guide.link}</a>)}<a href="https://github.com/mcc311/otodrop">{t.source}</a><a href="https://github.com/mcc311/otodrop/releases">{t.versions}</a><a href="https://github.com/mcc311/otodrop/issues">{t.problem}</a><a href={`https://github.com/mcc311/otodrop/blob/main/${t.policy}`} hreflang={t.policyLanguage}>{t.privacy}</a></nav>
+    <nav>{guidesIn(t.code).map(guide => <a href={"/" + guide.path}>{guide.link}</a>)}<a href="https://github.com/mcc311/otodrop">{t.source}</a><a href="https://github.com/mcc311/otodrop/releases">{t.versions}</a><a href="https://github.com/mcc311/otodrop/issues">{t.problem}</a><a href={t.policy} hreflang={t.policyLanguage}>{t.privacy}</a></nav>
     <p>{t.disclaimer}</p>
   </footer>
 </div>

@@ -7,6 +7,8 @@ export const site = "https://otodrop.mcc311.me"
 export const names = {"en": "English", "zh-Hant": "繁體中文", "zh-Hans": "简体中文", "ja": "日本語", "ko": "한국어", "es": "Español", "fr": "Français", "de": "Deutsch", "it": "Italiano", "pt-BR": "Português (Brasil)", "ru": "Русский"}
 // English lives at the top, every other language in a folder of its own
 export const path = lang => lang === "en" ? "" : lang + "/"
+// The privacy policy is in two languages
+export const policies = ["en", "zh-Hant"].map(code => ({ code, address: `/${path(code)}privacy/` }))
 export const everywhere = Object.keys(names).map(code => ({ code, address: "/" + path(code) }))
 
 // The drawn panel says what the app itself says in this language
@@ -25,7 +27,7 @@ export function textsIn(lang) {
   if (missing.length) throw Error(`${lang}: no ${missing}`)
   const chinese = lang === "zh-Hant"
   return {
-    ...text, ...appTexts(lang), code: lang, policy: chinese ? "PRIVACY.zh-Hant.md" : "PRIVACY.md", policyLanguage: chinese ? "zh-Hant" : "en",
+    ...text, ...appTexts(lang), code: lang, policy: policies[chinese ? 1 : 0].address, policyLanguage: chinese ? "zh-Hant" : "en",
     private: text.private.replace(/^(.+?[，、])(.+)$/, "$1|$2"),   // Chinese and Japanese may break after the comma, not inside a word
   }
 }
