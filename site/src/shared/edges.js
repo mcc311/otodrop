@@ -14,8 +14,9 @@ addEventListener("DOMContentLoaded", () => {   // by then the demo has said whet
   function paint() {
     const from = page?.querySelector(".by-turns .showing") ?? page
     if (!from) return
-    const look = getComputedStyle(from)
-    line("above", look.getPropertyValue("--edge-top") || look.backgroundColor); line("below", look.getPropertyValue("--edge-bottom") || look.backgroundColor)
+    const look = getComputedStyle(from), top = look.getPropertyValue("--edge-top") || look.backgroundColor
+    document.documentElement.style.setProperty("--edge", top)   // for the body: what Safari falls back on when it misses a line
+    line("above", top); line("below", look.getPropertyValue("--edge-bottom") || look.backgroundColor)
   }
   // The page that lies across the middle of the screen
   const middle = new IntersectionObserver(entries => { for (const entry of entries) if (entry.isIntersecting) page = entry.target; paint() }, { rootMargin: "-50% 0px -50% 0px" })

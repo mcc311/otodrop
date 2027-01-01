@@ -62,7 +62,7 @@ h3 { font-size: 20px; font-weight: 600; }
 .stop { position: absolute; left: 0; width: 1px; height: 100vh; height: 100svh; visibility: hidden; }
 /* One swipe, one page. The body scrolls instead of the window, so the browser's bars stay put and every page keeps its size. */
 .snap { height: 100%; overflow: hidden; }
-.snap body { height: 100vh; height: 100svh; overflow: hidden auto; scroll-snap-type: y mandatory; overscroll-behavior: none; }
+.snap body { position: relative; height: 100vh; height: 100svh; overflow: hidden auto; scroll-snap-type: y mandatory; overscroll-behavior: none; }
 .snap :is(.page, .stop) { scroll-snap-align: start; scroll-snap-stop: always; }
 .live .stage { position: relative; touch-action: pan-y pinch-zoom; height: 100vh; height: 100svh; overflow: hidden; }
 /* The dots and the arrow under the demo */
@@ -132,6 +132,7 @@ h3 { font-size: 20px; font-weight: 600; }
 .so-far, .step-to, .edge { display: none; }
 @media (max-width: 760px) {
   .edge { position: fixed; z-index: 9; left: 0; right: 0; display: block; height: 6px; pointer-events: none; } .above { top: 0; } .below { bottom: 0; }   /* edges.js */
+  .snap body { background: var(--edge, #fff); }
   .tiles { display: block; } .tile { min-height: 70svh; padding: 50px 24px 36px; }
   .tile h3 { order: -2; margin: 0; font-size: clamp(30px, 9.4vw, 40px); line-height: 1.15; hyphens: auto; overflow-wrap: break-word; } .tile > p { order: -1; margin-top: 10px; font-size: clamp(16px, 4.5vw, 18px); line-height: 1.5; }
   .by-turns { position: relative; height: 100vh; height: 100svh; overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; } .by-turns img { pointer-events: none; }
