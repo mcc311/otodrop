@@ -1,5 +1,5 @@
 ---
-// What it can do: fields of colour on a computer, cards side by side on a phone
+// What it can do: fields of colour on a computer, one after another on a phone
 import Phrases from "./Phrases.astro"
 import { buttons } from "../site.js"
 const { t } = Astro.props
@@ -9,6 +9,6 @@ const { t } = Astro.props
       <div class="choices"><ul><li>{t.appBest}</li><li>320 kbps</li><li>192 kbps</li><li>128 kbps</li></ul><ul><li>{t.appHighest}</li><li>4K</li><li>1440p</li><li>1080p</li><li>720p</li><li>480p</li></ul></div></div>
     <h3>{t.formats}</h3><p>{t.formatsText}</p></div>
   <div class="tile tongues"><div class="cycle" aria-hidden="true">{buttons(t.code).map(([lang, words]) => <span lang={lang}>{words}</span>)}</div><h3>{t.languages}</h3><p>{t.languagesText}</p></div>
-  <div class="tile private"><h3><Phrases text={t.private} /></h3><p>{t.privateText}</p><div class="pasted" aria-hidden="true">https://www.youtube.com/watch?v=whale-song</div></div>
+  <div class="tile private"><ul class="clips" aria-hidden="true"><li><i></i></li><li class="ours">youtube.com/watch?v=whale-song</li><li><i></i></li></ul><h3><Phrases text={t.private} /></h3><p>{t.privateText}</p></div>
   <div class="tile open"><a href="https://github.com/mcc311/otodrop">github.com/mcc311/otodrop</a><h3>{t.open}</h3><p>{t.openText}</p></div>
-</div><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div></div></section>
+</div></div></section>

@@ -74,6 +74,7 @@
     show(browser, 1 - ease(t, left + .15, left + .6)); show(bar, ease(t, left + .6, left + 1.05))
     stage.style.background = `color-mix(in srgb, #fff, var(--red) ${100 * ease(t, left + .2, left + 1)}%)`
     show(sea, ease(t, left + .5, left + 1.1))
+    const sailing = t > left + .6; if (section.classList.contains("sailing") !== sailing) { section.classList.toggle("sailing", sailing); section.dispatchEvent(new Event("turned", { bubbles: true })) }
     note.style.background = `rgb(0 0 0 / ${.1 * ease(t, opened - .08, opened)})`
 
     // The panel
