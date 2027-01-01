@@ -22,11 +22,8 @@ ditto -c -k --keepParent OtoDrop.app "$WORK/app.zip"
 notarize "$WORK/app.zip"
 xcrun stapler staple OtoDrop.app
 
-mkdir "$WORK/disk"
-ditto --norsrc --noextattr OtoDrop.app "$WORK/disk/OtoDrop.app"
-ln -s /Applications "$WORK/disk/Applications"
 rm -f "$DMG"
-hdiutil create -quiet -volname OtoDrop -srcfolder "$WORK/disk" -fs HFS+ -format ULMO "$DMG"
+dmg/make.sh OtoDrop.app "$DMG"
 codesign --timestamp --sign "$SIGN_ID" "$DMG"
 notarize "$DMG"
 xcrun stapler staple "$DMG"

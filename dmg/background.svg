@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<rect width="640" height="400" fill="#ffdad9"/>
+<circle cx="320" cy="236" r="118" fill="#ffe8e5"/>
+<circle cx="320" cy="236" r="80" fill="#fff6f4"/>
+<g fill="#1d1420" text-anchor="middle">
+<text x="320" y="58" font-family="PingFang TC" font-weight="600" font-size="24">把 OtoDrop 拖進「應用程式」</text>
+<text x="320" y="84" font-family="Helvetica Neue" font-weight="500" font-size="14" fill-opacity=".65">Drag OtoDrop into Applications</text>
+</g>
+<!-- From the app to its folder -->
+<g fill="none" stroke="#1d1420" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M250 206q70-44 138-4"/><path d="M371 205l18-2-6-18"/></g>
+<!-- The whale of the site, swimming the same way -->
+<g transform="translate(402 262) scale(-.3 .3)">
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 232c0-84 74-134 170-134 112 0 164 98 224 98 42 0 66-20 74-48-32-2-52-20-56-46 26-6 50 4 64 26 12-24 36-36 62-32 0 30-20 50-50 56C546 250 490 320 400 320H232C142 320 62 300 62 232z" fill="#1f4e79"/>
+<path d="M68 258c44 14 96 16 150 2 20 46 66 58 112 54-18 4-36 6-54 6-112 0-190-16-208-62z" fill="#fff6f4"/>
+<path d="M68 258c44 14 96 16 150 2" fill="none" stroke="#12304d" stroke-width="7"/>
+<circle cx="176" cy="206" r="14" fill="#fff"/><circle cx="172" cy="207" r="8" fill="#12202e"/>
+<path d="M156 184q18-12 36-2" fill="none" stroke="#12304d" stroke-width="6"/>
+<circle cx="214" cy="236" r="12" fill="#ef7f6a"/>
+</g></g>
+<g transform="translate(6 14)" fill="#1f4e79" stroke="#1f4e79" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M307 262v-15c2 4 8 4 7 10" fill="none"/><ellipse cx="303.500" cy="262.500" rx="3.400" ry="2.400"/>
+<path d="M333 256v-18l17-5v18" fill="none"/><ellipse cx="329" cy="256.500" rx="4" ry="2.800"/><ellipse cx="346" cy="251.500" rx="4" ry="2.800"/>
+</g>
+<path d="M-60 346q40-20 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V400H-60z" fill="#ec4257"/>
+<path d="M-90 366q40-20 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V400H-90z" fill="#c82c45"/>
+<path d="M-40 384q40-20 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V400H-40z" fill="#a21733"/>
+</svg>
