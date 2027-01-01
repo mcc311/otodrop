@@ -58,13 +58,24 @@ h3 { font-size: 20px; font-weight: 600; }
 .steps:not(.live) .stage { max-width: 1120px; margin-inline: auto; padding-block: clamp(48px, 7vw, 96px); width: min(100% - 36px, 90vw); }
 .steps:not(.live) :is(.desk, .keys) { display: none; }
 .steps:not(.live) ol { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 32px; }
-.live { position: relative; height: 300vh; height: 300svh; }
-.stop { position: absolute; left: 0; width: 1px; height: 100vh; height: 100svh; visibility: hidden; } .stop:nth-of-type(2) { top: 100vh; top: 100svh; } .stop:nth-of-type(3) { top: 200vh; top: 200svh; }
+.live { position: relative; height: 100vh; height: 100svh; }
+.stop { position: absolute; left: 0; width: 1px; height: 100vh; height: 100svh; visibility: hidden; }
 /* One swipe, one page. The body scrolls instead of the window, so the browser's bars stay put and every page keeps its size. */
 .snap { height: 100%; overflow: hidden; }
 .snap body { height: 100vh; height: 100svh; overflow: hidden auto; scroll-snap-type: y mandatory; overscroll-behavior: none; }
 .snap :is(.page, .stop) { scroll-snap-align: start; scroll-snap-stop: always; }
-.live .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.live .stage { position: relative; touch-action: pan-y pinch-zoom; height: 100vh; height: 100svh; overflow: hidden; }
+/* The dots and the arrow under the demo */
+.controls { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; }
+.controls button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dot { display: grid; place-items: center; width: 24px; height: 48px; transition: width .35s; } .dot.here { width: 52px; }
+.dot i { display: block; width: 9px; height: 9px; border-radius: 5px; overflow: hidden; background: #d9a3a9; transition: width .35s; } .dot.here i { width: 40px; }
+.dot b { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
+.onward { display: grid; place-items: center; width: 48px; height: 48px; margin-left: 12px; } .controls .onward { border-radius: 50%; background: color-mix(in oklab, var(--red) 24%, #fff); } .onward:hover { filter: brightness(.95); }
+.onward svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .onward .down, .done .on { display: none; } .done .down { display: block; }
+.live:not(.tall) .controls { justify-content: flex-start; left: max(6vw, (100vw - 1240px) / 2); bottom: 5vh; }
+/* On a phone they lie on the sea, so they get a light ground of their own */
+.controls { width: fit-content; margin-inline: auto; padding: 0 0 0 14px; border-radius: 24px; background: color-mix(in oklab, var(--red) 12%, #fff); } .live:not(.tall) .controls { margin-inline: 0; }
 .live h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .live .words { position: absolute; inset: 0 auto auto 0; }
 .live li { position: relative; line-height: 1.24; height: 1.24em; white-space: nowrap; }

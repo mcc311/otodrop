@@ -1,4 +1,4 @@
-// Copy, paste, download: one swipe each. Everything is a function of time, so it also runs backwards.
+// Copy, paste, download. Everything is a function of time, so it also runs backwards.
 (() => {
   const section = document.getElementById("steps")
   if (!section || matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -31,10 +31,14 @@
     // A camera is a zoom, and the point of the desktop that belongs at a place on the screen
     const camera = (zoom, x, y, screenX, screenY) => ({ zoom, x: x - (screenX - W / 2) / zoom, y: y - (screenY - H / 2) / zoom })
     near = tall ? camera(W * .8 / linkWidth, 500, 86, W * .12, H * .53) : camera(W * .56 / linkWidth, 500, 86, edge, H * .32)
-    const zoom = tall ? Math.min(W * .92 / 340, (H - top - 16) / 412) : Math.min(W * .42 / 340, H * .92 / 412)
+    const zoom = tall ? Math.min(W * .92 / 340, (H - top - 88) / 412) : Math.min(W * .42 / 340, H * .92 / 412)
     far = camera(zoom, 1014, 0, tall ? W / 2 : Math.min(W * .73, edge + 1240 * .74), top)
     wordTop = tall ? H * .37 / 2 - size * .62 - 34 : H * .5 - size * 2.4; firstTop = tall ? wordTop : H * .56
     words.style.fontSize = size + "px"; words.style.left = edge + "px"
+    if (!tall) {   // in a low window the first words move up, clear of the dots
+      const text = steps[0].querySelector("p"), head = words.firstElementChild === steps[0].parentNode ? 0 : steps[0].offsetTop
+      firstTop = Math.min(firstTop, H * .95 - 48 - 20 - head - text.offsetTop - text.offsetHeight)
+    }
   }
 
   function draw(t) {
@@ -88,27 +92,63 @@
     pointer.style.transform = `translate(${x}px,${y}px) scale(${(.8 + .2 * move) * (1 - .14 * (bump(t, opened) + bump(t, clicked)))})`
   }
 
-  // One swipe is one step: the page stops at each of them (see "snap" in the styles), and the step plays by itself
   const ends = [1.55, 5.5, 9.2]
-  let now = 0, last = 0, running = false
-  function target() {
-    const top = section.getBoundingClientRect().top
-    return top > H / 2 ? 0 : ends[Math.min(2, Math.max(0, Math.round(-top / H)))]
+  // It plays by itself from the first step to the last. The dots, the arrow and a sideways swipe are for going at one's own pace.
+  const HOLD = 1.5, last = ends.length - 1, begin = index => index ? ends[index - 1] : 0
+  const top = () => section.getBoundingClientRect().top
+  let now = 0, step = 0, auto = true, rewind = false, held = 0, before = 0, running = false
+  const controls = document.createElement("div"), named = element => (element.querySelector(`[lang="${document.documentElement.lang}"]`) || element).textContent, names = index => named(steps[index].querySelector("h3"))
+  controls.className = "controls"; controls.setAttribute("role", "group");
+  controls.innerHTML = steps.map(() => '<button type="button" class="dot"><i><b></b></i></button>').join("") + '<button type="button" class="onward"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M5 12h14M13 6l6 6-6 6"/><path class="down" d="M12 5v14M6 13l6 6 6-6"/></svg></button>'
+  stage.append(controls)
+  const dots = [...controls.querySelectorAll(".dot")], onward = controls.querySelector(".onward")
+  function label() {
+    controls.setAttribute("aria-label", named(section.querySelector("h2"))); onward.setAttribute("aria-label", step === last ? named(section.nextElementSibling.querySelector("h2")) : names(step + 1))
+    dots.forEach((dot, index) => dot.setAttribute("aria-label", names(index)))
   }
+  let labelled = -1
+  function mark() {
+    if (labelled !== step) { labelled = step; label() }
+    dots.forEach((dot, index) => {
+      dot.classList.toggle("here", index === step)
+      dot.querySelector("b").style.transform = `scaleX(${index === step ? clamp((now - begin(index)) / (ends[index] - begin(index))) : 0})`
+    })
+    onward.classList.toggle("done", step === last)
+  }
+  function playStep(index) { step = Math.min(last, Math.max(0, index)); auto = false; held = 0; rewind = now > begin(step) + .01; wake() }
+  dots.forEach((dot, index) => { dot.onclick = () => playStep(index) })
+  const next = () => step === last ? turn(pages.scrollTop, true) : playStep(step + 1)   // after the last step, the next page
+  onward.onclick = next
+
   function frame(time) {
-    const goal = target(), seconds = Math.min(.05, (time - last) / 1000); last = time
-    // Backwards, or when someone is already a step ahead, it hurries
-    const speed = goal < now ? 5 : ends.filter(end => end > now + .01 && end <= goal).length > 1 ? 4 : 1.7
-    now = goal < now ? Math.max(goal, now - speed * seconds) : Math.min(goal, now + speed * seconds)
-    draw(now)
-    if (now !== goal) requestAnimationFrame(frame); else running = false
+    const seconds = Math.min(.05, (time - before) / 1000), away = Math.abs(top()) / H; before = time
+    if (away > .98 && now) { now = step = held = 0; auto = true; rewind = false; draw(0); mark() }   // ready for the next visit
+    let busy = away < .15
+    if (busy && rewind) { now = Math.max(begin(step), now - 7 * seconds); rewind = now > begin(step) }
+    else if (busy && now < ends[step]) now = Math.min(ends[step], now + (now < begin(step) - .01 ? 5 : 1.7) * seconds)
+    else if (busy && auto && step < last) { held += seconds; if (held > HOLD) { step++; held = 0 } }
+    else busy = false
+    if (busy) { draw(now); mark(); requestAnimationFrame(frame) } else running = false
   }
   // Nothing is shown until the section before it has almost left the screen
-  function arrive() { desk.style.opacity = words.style.opacity = 1 - ease(section.getBoundingClientRect().top / H, .04, .3) }
-  function wake() { arrive(); if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
-  function reset() { measure(); arrive(); draw(now); wake() }
-  measure(); now = target(); reset()
+  function arrive() { desk.style.opacity = words.style.opacity = controls.style.opacity = 1 - ease(top() / H, .04, .3) }
+  function wake() { arrive(); if (!running) { running = true; before = performance.now(); requestAnimationFrame(frame) } }
+  new MutationObserver(label).observe(document.documentElement, { attributeFilter: ["lang"] })
+  function reset() { measure(); arrive(); draw(now); mark(); wake() }
+  reset()
   addEventListener("scroll", wake, { passive: true, capture: true }); addEventListener("resize", reset)
+
+  let finger
+  stage.addEventListener("touchstart", event => { finger = event.touches.length === 1 ? event.touches[0] : null }, { passive: true })
+  stage.addEventListener("touchend", event => {
+    if (!finger) return
+    const x = event.changedTouches[0].clientX - finger.clientX, y = event.changedTouches[0].clientY - finger.clientY; finger = null
+    if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.5) { if (x < 0) next(); else playStep(step - 1) }
+  }, { passive: true })
+  addEventListener("keydown", event => {
+    if (Math.abs(top()) > H / 2 || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.("select, input")) return
+    if (event.key === "ArrowRight") next(); else if (event.key === "ArrowLeft") playStep(step - 1)
+  })
 
   // One notch of a mouse wheel is too short to reach the next page by itself, so it gets a push
   const pages = document.body

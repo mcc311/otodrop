@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://otodrop.mcc311.me/{{path}}">
 {{alternates}}
 <link rel="icon" href="{{root}}icon.png">
-<link rel="stylesheet" href="{{root}}style.css?v=3">
+<link rel="stylesheet" href="{{root}}style.css?v=4">
 {{detect}}
 </head>
 <body>
@@ -38,7 +38,7 @@
   </div>
 </header>
 <main>
-<section class="steps" id="steps"><i class="stop"></i><i class="stop"></i><i class="stop"></i><div class="stage">
+<section class="steps" id="steps"><i class="stop"></i><div class="stage">
   <div class="sea" aria-hidden="true"><div class="wave w1"><svg viewBox="0 0 5120 60"><use href="#wave"/></svg></div><div class="wave w2"><svg viewBox="0 0 5120 60"><use href="#wave"/></svg></div><div class="wave w3"><svg viewBox="0 0 5120 60"><use href="#wave"/></svg></div></div>
   <div class="desk" aria-hidden="true">
     <div class="bar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span>
@@ -104,6 +104,6 @@ const cards = document.querySelector(".tiles"), dots = [...document.querySelecto
 cards.addEventListener("scroll", () => { const now = Math.round(cards.scrollLeft / (cards.scrollWidth - cards.clientWidth) * (dots.length - 1)); dots.forEach((dot, index) => dot.classList.toggle("on", index === now)) }, { passive: true })
 addEventListener("pageshow", () => { menu.value = menu.querySelector("[selected]").value })
 </script>
-<script src="{{root}}steps.js?v=2"></script>
+<script src="{{root}}steps.js?v=3"></script>
 </body>
 </html>
