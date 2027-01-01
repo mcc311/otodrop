@@ -1,0 +1,29 @@
+---
+// What every page has. `languages` are the languages of this page, with their addresses, English first.
+import "../styles/style.css"
+import { site } from "../site.js"
+const { t, languages, kind } = Astro.props
+---
+<!doctype html>
+<html lang={t.code}>
+<head>
+<meta charset="utf-8">
+<title>{t.pageTitle}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content={t.description}>
+<meta property="og:type" content={kind}>
+<meta property="og:site_name" content="OtoDrop">
+<meta property="og:url" content={site + languages.find(({ code }) => code === t.code).address}>
+<meta property="og:title" content={t.pageTitle}>
+<meta property="og:description" content={t.description}>
+<meta property="og:image" content={`${site}/pictures/share.${t.code}.png`}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href={site + languages.find(({ code }) => code === t.code).address}>
+{[...languages, { ...languages[0], code: "x-default" }].map(({ code, address }) => <link rel="alternate" hreflang={code} href={site + address} />)}
+<link rel="icon" href="/icon.png">
+<slot name="head" />
+</head>
+<body>
+<slot />
+</body>
+</html>

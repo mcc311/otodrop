@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro"
+import Hero from "../../components/Hero.astro"
+import Demo from "../../components/Demo.astro"
+import Features from "../../components/Features.astro"
+import Install from "../../components/Install.astro"
+import detect from "../../scripts/detect.js?raw"
+import { everywhere, names, path, site, textsIn } from "../../site.js"
+export const getStaticPaths = () => Object.keys(names).map(lang => ({ params: { lang: lang === "en" ? undefined : lang } }))
+const t = textsIn(Astro.params.lang ?? "en")
+// What search engines should know about the app
+const data = {
+  "@context": "https://schema.org", "@type": "SoftwareApplication", name: "OtoDrop", description: t.description,
+  url: `${site}/${path(t.code)}`, inLanguage: t.code, image: site + "/icon.png", applicationCategory: "MultimediaApplication", operatingSystem: "macOS 14 or later",
+  downloadUrl: "https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg", sameAs: "https://github.com/mcc311/otodrop",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+}
+---
+<Base {t} languages={everywhere} kind="website">
+<Fragment slot="head"><meta name="google-site-verification" content="CQ_Z0wD1lMVZ5GvKCfWK1xV-L6aQgnsr8N0RPj7Ng-w"><script is:inline type="application/ld+json" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />{t.code === "en" && <script is:inline set:html={detect} />}</Fragment>
+<Hero {t} languages={everywhere} />
+<main>
+<Demo {t} />
+<Features {t} />
+</main>
+<Install {t} />
+<script>
+  import "../../scripts/language.js"
+  import "../../scripts/page.js"
+  import "../../scripts/steps.js"
+</script>
+</Base>

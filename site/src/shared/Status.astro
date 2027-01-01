@@ -1,0 +1,12 @@
+---
+// The right end of a Mac menu bar
+---
+<span class="status" aria-hidden="true"><svg class="wifi" viewBox="0 0 20 16"><path d="M2 6a12 12 0 0 1 16 0M5 9.5a7.5 7.5 0 0 1 10 0"/><circle class="level" cx="10" cy="13" r="1.6"/></svg><svg class="battery" viewBox="0 0 26 14"><rect x="1" y="1" width="21" height="12" rx="3.5"/><rect class="level" x="3.2" y="3.2" width="16.6" height="7.6" rx="1.8"/><path d="M24.5 5v4"/></svg><svg class="search" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.7"/><path d="M10 10l4.5 4.5"/></svg><span class="clock">9:41</span></span>
+
+<style is:global>
+/* The right end of a Mac menu bar. It grows with the letters; --gap is the room between two icons. */
+.status { display: flex; align-items: center; gap: var(--gap, 1.2em); white-space: nowrap; line-height: 1; }
+.status svg { flex: none; width: 1.38em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.status .battery { width: 1.85em; stroke-width: 1.2; } .status .search { width: 1.08em; }
+.status .level { fill: currentColor; stroke: none; } .status .clock { font-weight: 500; font-variant-numeric: tabular-nums; }
+</style>

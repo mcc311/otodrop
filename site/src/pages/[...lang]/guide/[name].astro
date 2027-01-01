@@ -1,0 +1,18 @@
+---
+import Base from "../../../layouts/Base.astro"
+import "../../../styles/guide.css"
+import GetApp from "../../../components/GetApp.astro"
+import Top from "../../../components/Top.astro"
+import { allGuides, guidesIn, languagesOf, textsIn } from "../../../site.js"
+export const getStaticPaths = () => allGuides.map(guide => ({ params: { lang: guide.lang === "en" ? undefined : guide.lang, name: guide.name }, props: { guide } }))
+const { guide } = Astro.props, t = { ...textsIn(guide.lang), ...guide }, languages = languagesOf(guide.name)
+---
+<Base {t} {languages} kind="article">
+<div class="guide-top"><Top {t} {languages} /></div>
+<main><article>
+<Fragment set:html={guide.article} />
+<nav class="others"><h2>{guide.lang === "zh-Hant" ? "其他說明" : "More guides"}</h2><ul>{guidesIn(guide.lang).filter(({ name }) => name !== guide.name).map(other => <li><a href={"/" + other.path}>{other.link}</a></li>)}</ul></nav>
+</article></main>
+<GetApp {t} />
+<script>import "../../../scripts/language.js"</script>
+</Base>

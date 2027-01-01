@@ -6,7 +6,7 @@ import XCTest
 /// The video in them is made up, with the cover from the website.
 @MainActor private func sampleVideo() throws -> VideoPreview {
     VideoPreview(url: "https://www.youtube.com/watch?v=whale-song", title: "Whale Song", channel: "Whale", duration: "3:24", coverURL: nil, info: Data(),
-                 cover: try XCTUnwrap(NSImage(contentsOf: project.appendingPathComponent("docs/cover.svg"))))
+                 cover: try XCTUnwrap(NSImage(contentsOf: project.appendingPathComponent("site/public/cover.svg"))))
 }
 private let projectVersion = (try? String(contentsOf: project.appendingPathComponent("VERSION"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 

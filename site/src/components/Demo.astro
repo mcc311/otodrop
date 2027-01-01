@@ -1,0 +1,29 @@
+---
+// The demo: copy, paste, save. scripts/steps.js moves it.
+import Status from "../shared/Status.astro"
+import Wave from "./Wave.astro"
+const { t } = Astro.props
+---
+<section class="steps" id="steps"><i class="stop"></i><div class="stage">
+  <div class="sea" aria-hidden="true"><Wave name="w1" /><Wave name="w2" /><Wave name="w3" /></div>
+  <div class="desk" aria-hidden="true">
+    <div class="bar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span>
+      <i class="note"><svg viewBox="0 0 100 100"><path d="M48 10v62M48 10c2 11 28 9 24 25M27 52l21 21 21-21M23 93h50"/></svg></i>
+      <Status /></div>
+    <div class="browser"><div class="address"><svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7.5" rx="1.8"/><path d="M3.3 6V4a2.7 2.7 0 0 1 5.4 0v2"/></svg><span class="link"><em></em><span>youtube.com/watch?v=whale-song</span></span></div></div>
+    <div class="app">
+      <span class="name">OtoDrop</span><svg class="menu" viewBox="0 0 14 12"><path d="M4 1.5h9M4 6h9M4 10.5h9M1 1.5h.01M1 6h.01M1 10.5h.01"/></svg>
+      <div class="field"><span class="hint">{t.appField}</span><span class="url">https://www.youtube.com/watch?v=whale-song</span></div>
+      <div class="reading"><div class="track"><i></i></div>{t.appReading}</div>
+      <div class="found"><img src="/cover.svg?v=2" width="312" height="176" alt="" loading="lazy"><b>Whale Song</b><small>Whale</small><span class="gets"><span class="get">{t.appButton}</span><span class="get">{t.appButtonVideo}</span></span></div>
+      <div class="job"><img src="/cover.svg?v=2" width="64" height="36" alt="" loading="lazy"><div><span>Whale Song</span><div class="track"><i></i></div><small data-progress={t.appProgress} data-done={t.appDone}></small></div></div>
+    </div>
+    <div class="file"><img src="/cover.svg?v=2" width="107" height="60" alt="" loading="lazy"><b>Whale Song.mp3</b></div>
+    <svg class="pointer" viewBox="-2 -2 20 28"><path d="M0 0v21.3l5-4.5 3.2 7.4 3.6-1.5-3.3-7.4h6.7z"/></svg>
+  </div>
+  <div class="words"><h2>{t.use}</h2><ol>
+    <li><h3>{t.copy}</h3><span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>C</kbd></span><p>{t.copyText}</p></li>
+    <li><h3>{t.paste}</h3><span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>V</kbd></span><p>{t.pasteText}</p></li>
+    <li><h3>{t.save}</h3><p>{t.saveText}</p></li>
+  </ol></div>
+</div></section>

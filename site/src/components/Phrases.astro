@@ -1,0 +1,5 @@
+---
+// "|" marks where a line may break, for languages without spaces
+const parts = Astro.props.text.split("|")
+---
+{parts.length > 1 ? parts.map(part => <span class="phrase">{part}</span>) : parts[0]}
