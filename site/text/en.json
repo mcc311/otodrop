@@ -5,7 +5,6 @@
   "intro": "OtoDrop is a free app for your Mac’s menu bar. Paste a link and click Download.",
   "download": "Download for Mac",
   "requirements": "Needs macOS 14 or later. Works on Apple silicon and Intel.",
-  "panel": "The OtoDrop panel with a video preview, a download button and two downloads",
   "use": "How to use it",
   "copy": "Copy",
   "copyText": "Copy a YouTube link, then click the note in your menu bar. Or type a few words there to search.",
@@ -33,7 +32,6 @@
   "problem": "Report a problem",
   "privacy": "Privacy",
   "disclaimer": "OtoDrop isn’t affiliated with or endorsed by YouTube or Google. Only download content you own or have permission to use, and follow the site’s terms and your local laws.",
-  "video": "The video shown is",
   "language": "Language",
   "applications": "Applications"
 }

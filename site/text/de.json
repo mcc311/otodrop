@@ -5,7 +5,6 @@
   "intro": "OtoDrop ist eine kostenlose App für die Menüleiste deines Mac. Füge einen Link ein und klicke auf „Laden“.",
   "download": "Für den Mac laden",
   "requirements": "Für macOS 14 oder neuer, auf Macs mit Apple Chip oder Intel-Prozessor.",
-  "panel": "Das OtoDrop-Fenster mit Videovorschau, Schaltfläche zum Laden und zwei Downloads",
   "use": "So funktioniert’s",
   "copy": "Kopieren",
   "copyText": "Kopiere einen YouTube-Link und klicke dann auf die Note in der Menüleiste. Du kannst dort auch nach Videos suchen.",
@@ -33,7 +32,6 @@
   "problem": "Problem melden",
   "privacy": "Datenschutz",
   "disclaimer": "OtoDrop steht in keiner Verbindung zu YouTube oder Google und wird von ihnen nicht unterstützt oder empfohlen. Lade nur Inhalte, die dir gehören oder die du nutzen darfst, und beachte die Nutzungsbedingungen der Website sowie die für dich geltenden Gesetze.",
-  "video": "Gezeigtes Video:",
   "language": "Sprache",
   "applications": "Programme"
 }

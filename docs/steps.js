@@ -6,7 +6,7 @@
   const $ = selector => section.querySelector(selector)
   const stage = $(".stage"), desk = $(".desk"), words = $(".words"), steps = [...section.querySelectorAll("li")]
   const bar = $(".bar"), note = $(".note"), browser = $(".browser"), selection = $(".link em"), app = $(".app"), hint = $(".hint"), url = $(".url")
-  const reading = $(".reading"), found = $(".found"), get = $(".get"), job = $(".job"), jobText = $(".job small"), file = $(".file"), pointer = $(".pointer")
+  const reading = $(".reading"), found = $(".found"), get = $(".get"), job = $(".job"), jobText = $(".job small"), file = $(".file"), pointer = $(".pointer"), sea = $(".sea")
 
   // When things happen, on a scale of 0 to 9.4
   const copied = 1.3, left = 1.5, opened = 3.1, pasted = 4.3, ready = 5.2, download = 5.9, clicked = 6.9, saved = 8.6, starts = [-1, opened, download, 99]
@@ -17,11 +17,11 @@
   const pop = (t, a, b) => { const x = clamp((t - a) / (b - a)) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x }
   const show = (element, alpha) => { element.style.opacity = alpha; element.style.visibility = alpha > 0 ? "visible" : "hidden" }
 
-  let W, H, tall, size, near, far, wordTop, firstTop
+  let linkWidth, W, H, tall, size, near, far, wordTop, firstTop
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight
     tall = W < 760 || W < H * .9; section.classList.toggle("tall", tall)
-    const linkWidth = 262
+    linkWidth = $(".link").offsetWidth
     if (tall) {   // one word at a time, as large as the longest one allows
       words.style.fontSize = "100px"
       const widest = Math.max(...steps.map(step => (step.querySelector(".keys") || step.querySelector("h3")).getBoundingClientRect().right - step.getBoundingClientRect().left))
@@ -48,7 +48,7 @@
       const arrives = index ? ease(t, starts[index] - .12, starts[index] + .06) : 1, next = starts[index + 1]
       const leaves = tall ? ease(t, next - .4, next - .12) : ease(t, next - .15, next + .1)   // it makes room, or turns grey
       show(word, arrives * (tall ? 1 - leaves : 1)); word.style.transform = `translateY(${(1 - arrives) * .3 - (tall ? leaves * .3 : 0)}em)`
-      word.style.color = tall ? "" : `color-mix(in srgb, var(--ink), #d8bcc0 ${leaves * 100}%)`
+      word.style.color = tall ? "" : `color-mix(in srgb, var(--ink), var(--deep) ${leaves * 100}%)`
       show(text, (index ? ease(t, starts[index], starts[index] + .3) : 1) * (1 - ease(t, next - .35, next - .15)))
       if (!keys) return
       const at = [copied, pasted][index]
@@ -60,13 +60,14 @@
     selection.style.transform = `scaleX(${selected})`; selection.style.background = `color-mix(in srgb, #b3d6ff, #5aa5ff ${bump(t, copied) * 100}%)`
     // First the whole screen is the web page, then the whole screen is the desktop: one is gone before the other comes
     show(browser, 1 - ease(t, left + .15, left + .6)); show(bar, ease(t, left + .6, left + 1.05))
-    stage.style.background = `color-mix(in srgb, #fff, var(--blush) ${100 * ease(t, left + .2, left + 1)}%)`
+    stage.style.background = `color-mix(in srgb, #fff, var(--red) ${100 * ease(t, left + .2, left + 1)}%)`
+    show(sea, ease(t, left + .5, left + 1.1))
     note.style.background = `rgb(0 0 0 / ${.1 * ease(t, opened - .08, opened)})`
 
     // The panel
     show(app, ease(t, opened - .05, opened + .1)); app.style.transform = `scale(${mix(.92, 1, pop(t, opened - .05, opened + .4))})`
     const empties = ease(t, clicked + .12, clicked + .4)
-    app.style.height = mix(mix(mix(80, 116, ease(t, pasted, pasted + .15)), 363, ease(t, ready - .1, ready + .3)), 160, empties) + "px"
+    app.style.height = mix(mix(mix(80, 116, ease(t, pasted, pasted + .15)), 347, ease(t, ready - .1, ready + .3)), 160, empties) + "px"
     const filled = t >= pasted && t < clicked + .2
     show(url, filled ? 1 : 0); show(hint, filled ? 0 : 1)
     show(reading, ease(t, pasted, pasted + .12) * (1 - ease(t, ready - .1, ready)))
@@ -82,7 +83,7 @@
 
     // The pointer: to the icon, to the field, to the button
     const a = ease(t, left + .3, opened - .15), b = ease(t, opened + .2, pasted - .2), c = ease(t, download - .1, clicked - .3)
-    const x = mix(mix(mix(500 + 262 * selected, 862, a), 1040, b), 944, c), y = mix(mix(mix(90, 18, a), 94, b), 373, c)
+    const x = mix(mix(mix(500 + linkWidth * selected, 862, a), 1040, b), 944, c), y = mix(mix(mix(90, 18, a), 94, b), 357, c)
     show(pointer, 1 - ease(t, clicked + .1, clicked + .3))
     pointer.style.transform = `translate(${x}px,${y}px) scale(${(.8 + .2 * move) * (1 - .14 * (bump(t, opened) + bump(t, clicked)))})`
   }

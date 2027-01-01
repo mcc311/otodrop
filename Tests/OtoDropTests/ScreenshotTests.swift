@@ -3,7 +3,11 @@ import XCTest
 @testable import OtoDrop
 
 /// Draws the app in every language. Run with: OTODROP_SCREENSHOTS=<folder> swift test --filter ScreenshotTests
-/// The picture is Big Buck Bunny (CC BY 3.0, Blender Foundation).
+/// The video in them is made up, with the cover from the website.
+@MainActor private func sampleVideo() throws -> VideoPreview {
+    VideoPreview(url: "https://www.youtube.com/watch?v=whale-song", title: "Whale Song", channel: "Whale", duration: "3:24", coverURL: nil, info: Data(),
+                 cover: try XCTUnwrap(NSImage(contentsOf: project.appendingPathComponent("docs/cover.svg"))))
+}
 private let projectVersion = (try? String(contentsOf: project.appendingPathComponent("VERSION"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
 @MainActor
@@ -26,9 +30,7 @@ final class ScreenshotTests: XCTestCase {
         Localization.bundle = Bundle(path: project.appendingPathComponent("lang").path)!
         defer { Localization.bundle = .main; Localization.language = "" }
 
-        let image = try await NSImage(data: URLSession.shared.data(from: URL(string: "https://i.ytimg.com/vi/aqz-KE-bpKQ/mqdefault.jpg")!).0)
-        let sample = VideoPreview(url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
-                                  channel: "Blender", duration: "10:35", coverURL: nil, info: Data(), cover: image)
+        let sample = try sampleVideo()
         let tools = try fakeTools(self, python: "")
         try writeScript("", to: tools.updates.appendingPathComponent(Tools.fileName(ofYtDlp: "2026.12.12")))
         let updater = Updater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), appReleases: GitHubReleases(repository: "mcc311/otodrop"), appVersion: projectVersion, defaults: freshDefaults(self))
@@ -89,9 +91,7 @@ final class ScreenshotTests: XCTestCase {
         NSApplication.shared.appearance = NSAppearance(named: .aqua)
         Localization.bundle = Bundle(path: project.appendingPathComponent("lang").path)!
         defer { Localization.bundle = .main; Localization.language = "" }
-        let image = try await NSImage(data: URLSession.shared.data(from: URL(string: "https://i.ytimg.com/vi/aqz-KE-bpKQ/mqdefault.jpg")!).0)
-        let sample = VideoPreview(url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
-                                  channel: "Blender", duration: "10:35", coverURL: nil, info: Data(), cover: image)
+        let sample = try sampleVideo()
         let tools = try fakeTools(self, python: ""), store = DownloadStore(ytDlp: YtDlp(tools: tools), folder: { output })
         let updater = Updater(tools: tools, releases: GitHubReleases(repository: "yt-dlp/yt-dlp"), appReleases: GitHubReleases(repository: "mcc311/otodrop"), appVersion: projectVersion, defaults: freshDefaults(self))
         let downloads = try temporaryFolder(self).appendingPathComponent("Downloads")
@@ -139,8 +139,7 @@ final class ScreenshotTests: XCTestCase {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: picture)
-        NSGradient(colors: [NSColor(srgbRed: 1, green: 0.86, blue: 0.79, alpha: 1), NSColor(srgbRed: 0.93, green: 0.78, blue: 0.9, alpha: 1)])!
-            .draw(in: NSRect(origin: .zero, size: size), angle: -45)
+        NSColor(srgbRed: 0.840, green: 0.295, blue: 0.356, alpha: 1).setFill(); NSRect(origin: .zero, size: size).fill()
         for (part, x) in [(left, margin), (right, margin + left.size.width + gap)] {
             let box = NSRect(x: x, y: size.height - margin - part.size.height, width: part.size.width, height: part.size.height)
             let outline = NSBezierPath(roundedRect: box, xRadius: 12, yRadius: 12)

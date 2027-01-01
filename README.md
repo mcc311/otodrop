@@ -87,5 +87,3 @@ OtoDrop is not affiliated with or endorsed by YouTube or Google. Download only c
 The code is released under the [MIT License](LICENSE). Downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 The app includes [yt-dlp](https://github.com/yt-dlp/yt-dlp), a trimmed [Python](https://www.python.org) and unmodified [FFmpeg](https://ffmpeg.org) and [LAME](https://lame.sourceforge.io); see the [notices](THIRD-PARTY-NOTICES.md) and [licenses](tools/licenses). FFmpeg and LAME are licensed under the LGPL: their source code is attached to each release, and [`ffmpeg/build.sh`](ffmpeg/build.sh) shows how they are built.
-
-The screenshot shows [Big Buck Bunny](https://peach.blender.org), © Blender Foundation, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

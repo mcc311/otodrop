@@ -5,7 +5,6 @@
   "intro": "OtoDrop은 Mac 메뉴 막대에서 쓰는 무료 앱입니다. 링크를 붙여넣고 다운로드를 클릭하면 됩니다.",
   "download": "Mac용 다운로드",
   "requirements": "macOS 14 이상이 필요하며, Apple Silicon과 Intel을 모두 지원합니다.",
-  "panel": "동영상 미리보기, 다운로드 버튼, 다운로드 항목 두 개가 보이는 OtoDrop 패널",
   "use": "사용 방법",
   "copy": "복사",
   "copyText": "YouTube 링크를 복사한 다음 메뉴 막대에서 음표 아이콘을 클릭하세요. 그곳에 단어를 입력해 검색할 수도 있습니다.",
@@ -33,7 +32,6 @@
   "problem": "문제 신고",
   "privacy": "개인정보 처리방침",
   "disclaimer": "OtoDrop은 YouTube 또는 Google과 제휴 관계가 없으며, 두 회사의 보증이나 승인을 받지 않았습니다. 본인이 소유하거나 사용 허가를 받은 콘텐츠만 다운로드하고, 해당 사이트의 약관과 거주 지역의 법률을 준수하세요.",
-  "video": "화면 속 동영상:",
   "language": "언어",
   "applications": "응용 프로그램"
 }

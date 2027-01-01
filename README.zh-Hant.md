@@ -87,5 +87,3 @@ OtoDrop 與 YouTube、Google 無關，也未經它們認可。請只下載你擁
 程式碼以 [MIT](LICENSE) 授權。下載由 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 完成。
 
 App 內附 [yt-dlp](https://github.com/yt-dlp/yt-dlp)、精簡過的 [Python](https://www.python.org)，以及未經修改的 [FFmpeg](https://ffmpeg.org) 和 [LAME](https://lame.sourceforge.io)，[聲明](THIRD-PARTY-NOTICES.md)和[授權條款](tools/licenses)都在專案裡。FFmpeg 和 LAME 以 LGPL 授權，原始碼會附在每個版本的下載頁，編譯方式請看 [`ffmpeg/build.sh`](ffmpeg/build.sh)。
-
-截圖中的影片是 [Big Buck Bunny](https://peach.blender.org)，© Blender Foundation，以 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授權。

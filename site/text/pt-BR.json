@@ -5,7 +5,6 @@
   "intro": "O OtoDrop é um app gratuito que fica na barra de menus do Mac. Cole um link e clique em Baixar.",
   "download": "Baixar para Mac",
   "requirements": "Para macOS 14 ou posterior, em Macs com Apple Silicon ou processador Intel.",
-  "panel": "O painel do OtoDrop com a prévia de um vídeo, um botão para baixar e dois downloads",
   "use": "Como usar",
   "copy": "Copiar",
   "copyText": "Copie um link do YouTube e clique na nota musical na barra de menus. Você também pode digitar ali para pesquisar.",
@@ -33,7 +32,6 @@
   "problem": "Informar um problema",
   "privacy": "Privacidade",
   "disclaimer": "O OtoDrop não é afiliado ao YouTube nem ao Google, nem endossado por eles. Baixe apenas conteúdo que seja seu ou que você tenha permissão para usar, e respeite os termos do site e as leis locais.",
-  "video": "Vídeo exibido:",
   "language": "Idioma",
   "applications": "Aplicativos"
 }

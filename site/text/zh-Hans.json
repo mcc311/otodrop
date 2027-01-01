@@ -5,7 +5,6 @@
   "intro": "OtoDrop 是一款免费的 Mac 菜单栏小工具。粘贴链接，点一下“下载”就行。",
   "download": "下载 Mac 版",
   "requirements": "需要 macOS 14 或更高版本，支持 Apple 芯片和 Intel 机型。",
-  "panel": "OtoDrop 面板，显示视频预览、下载按钮和两个下载项目",
   "use": "使用方法",
   "copy": "复制",
   "copyText": "复制 YouTube 视频链接，然后点一下菜单栏上的音符图标。也可以直接在那里输入文字搜索。",
@@ -33,7 +32,6 @@
   "problem": "反馈问题",
   "privacy": "隐私政策",
   "disclaimer": "OtoDrop 与 YouTube、Google 没有关联，也未获得其认可。请只下载你自己拥有或已获得使用许可的内容，并遵守网站条款和当地法律。",
-  "video": "画面中的视频：",
   "language": "语言",
   "applications": "应用程序"
 }
