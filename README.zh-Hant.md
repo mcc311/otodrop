@@ -6,7 +6,7 @@
 
 OtoDrop 是免費的 Mac 選單列小工具，能把 YouTube 影片存成 MP3 或 MP4。圖文介紹請看[網站](https://otodrop.mcc311.me/zh-Hant/)。
 
-![OtoDrop 的影片預覽、兩個下載項目和設定視窗](docs/screenshot.zh-Hant.png)
+![OtoDrop 的影片預覽和兩個下載項目，旁邊是存好的 MP3](docs/pictures/readme.zh-Hant.png)
 
 ## 安裝
 

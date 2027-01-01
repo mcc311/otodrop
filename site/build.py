@@ -27,19 +27,24 @@ DETECT = """<script>
 </script>"""
 
 
+def app_strings(code):
+    """What the app itself says in this language"""
+    return dict(re.findall(r'^"(.+)" = "(.+)";$', (SITE.parent / f"lang/{code}.lproj/Localizable.strings").read_text(), re.M))
+
+
 def app_text(code):
-    """What the app itself says in this language, for the drawn panel"""
-    strings = dict(re.findall(r'^"(.+)" = "(.+)";$', (SITE.parent / f"lang/{code}.lproj/Localizable.strings").read_text(), re.M))
+    """The words on the drawn panel"""
+    strings = app_strings(code)
     return {"appField": strings["Paste a link or search YouTube"], "appReading": strings["Reading video information…"],
             "appButton": strings["Download %@"].replace("%@", "MP3"), "appButtonVideo": strings["Download %@"].replace("%@", "MP4"),
             "appBest": strings["Best"], "appHighest": strings["Highest"],
             "appProgress": strings["Downloading %d%%"].replace("%%", "%"), "appDone": strings["Done · %@"].replace("%@", "MP3")}
 
 
-def app_data(code, text, screenshot):
+def app_data(code, text):
     """What search engines should know about the app"""
     data = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OtoDrop", "description": text["description"],
-            "url": ADDRESS + path(code), "inLanguage": code, "image": ADDRESS + "icon.png", "screenshot": ADDRESS + screenshot,
+            "url": ADDRESS + path(code), "inLanguage": code, "image": ADDRESS + "icon.png",
             "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS 14 or later",
             "downloadUrl": "https://github.com/mcc311/otodrop/releases/latest/download/OtoDrop.dmg",
             "sameAs": "https://github.com/mcc311/otodrop", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
@@ -82,7 +87,7 @@ def build_guides():
             values = {key: html.escape(value) for key, value in (text | about).items()} | {
                 "code": code, "base": base, "home": base + path(code), "address": address(code), "alternates": alternates(codes, address),
                 "policy": "PRIVACY.zh-Hant.md" if code == "zh-Hant" else "PRIVACY.md", "policyLanguage": "zh-Hant" if code == "zh-Hant" else "en",
-                "screenshot": f"screenshot.{code}.png" if (DOCS / f"screenshot.{code}.png").exists() else "screenshot.png",
+                "share": f"pictures/share.{code}.png",
                 "article": article.replace("{{base}}", base), "otherGuides": {"zh-Hant": "其他說明"}.get(code, "More guides"), "others": other_guides(name, code, base),
                 "options": "".join(f'<option lang="{c}" value="{base}{guide_path(name, c)}"{" selected" if c == code else ""}>{NAMES[c]}</option>' for c in codes)}
             target = DOCS / guide_path(name, code) / "index.html"
@@ -115,13 +120,12 @@ def build():
             values["title"] = "".join(f'<span class="phrase">{part}</span>' for part in values["title"].split("|"))
         # Chinese and Japanese may break after the comma, not inside a word
         values["private"] = re.sub(r"^(.+?[，、])(.+)$", r'<span class="phrase">\1</span><span class="phrase">\2</span>', values["private"])
-        own_screenshot = DOCS / f"screenshot.{code}.png"
         values |= {
             "policy": "PRIVACY.zh-Hant.md" if code == "zh-Hant" else "PRIVACY.md",
             "policyLanguage": "zh-Hant" if code == "zh-Hant" else "en",
             "code": code, "path": path(code), "root": root,
-            "screenshot": own_screenshot.name if own_screenshot.exists() else "screenshot.png",
-            "data": app_data(code, text, own_screenshot.name if own_screenshot.exists() else "screenshot.png"),
+            "share": f"pictures/share.{code}.png",
+            "data": app_data(code, text),
             "alternates": alternates(NAMES, lambda c: ADDRESS + path("en" if c == "x-default" else c)),
             "guides": guide_links(code),
             "detect": DETECT % json.dumps(list(NAMES)) if code == "en" else "",

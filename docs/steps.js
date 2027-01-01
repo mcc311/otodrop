@@ -17,11 +17,10 @@
   const pop = (t, a, b) => { const x = clamp((t - a) / (b - a)) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x }
   const show = (element, alpha) => { element.style.opacity = alpha; element.style.visibility = alpha > 0 ? "visible" : "hidden" }
 
-  let linkWidth, W, H, tall, size, near, far, wordTop, firstTop
+  let sharp, linkWidth, W, H, tall, size, near, far, wordTop, firstTop
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight
     tall = W < 760 || W < H * .9; section.classList.toggle("tall", tall)
-    linkWidth = $(".link").offsetWidth
     if (tall) {   // one word at a time, as large as the longest one allows
       words.style.fontSize = "100px"
       const widest = Math.max(...steps.map(step => (step.querySelector(".keys") || step.querySelector("h3")).getBoundingClientRect().right - step.getBoundingClientRect().left))
@@ -30,9 +29,18 @@
     const edge = tall ? 28 : Math.max(W * .06, (W - 1240) / 2), top = tall ? .37 * H : 0
     // A camera is a zoom, and the point of the desktop that belongs at a place on the screen
     const camera = (zoom, x, y, screenX, screenY) => ({ zoom, x: x - (screenX - W / 2) / zoom, y: y - (screenY - H / 2) / zoom })
-    near = tall ? camera(W * .8 / linkWidth, 500, 86, W * .12, H * .53) : camera(W * .56 / linkWidth, 500, 86, edge, H * .32)
     const zoom = tall ? Math.min(W * .92 / 340, (H - top - 88) / 412) : Math.min(W * .42 / 340, H * .92 / 412)
-    far = camera(zoom, 1014, 0, tall ? W / 2 : Math.min(W * .73, edge + 1240 * .74), top)
+    const margin = tall ? (W - 340 * zoom) / 2 : 20   // the panel hangs in the right corner, under the icons of the menu bar
+    far = camera(zoom, 1184, 0, W - margin, top)
+    bar.style.setProperty("--start", 1184 - (W - margin - 20) / zoom + "px")
+    // Everything is laid out at its largest size and only ever made smaller: Safari blurs what a transform makes larger
+    sharp = 1
+    for (let pass = 0; pass < 2; pass++) {   // large letters are set a little closer, so the link is measured again at its real size
+      for (const part of desk.children) part.style.zoom = sharp
+      linkWidth = 500 * $(".link").getBoundingClientRect().width / $(".address").getBoundingClientRect().width
+      near = tall ? camera(W * .8 / linkWidth, 500, 86, W * .12, H * .53) : camera(W * .56 / linkWidth, 500, 86, edge, H * .32)
+      if (!pass) sharp = Math.max(1, near.zoom, far.zoom)
+    }
     wordTop = tall ? H * .37 / 2 - size * .62 - 34 : H * .5 - size * 2.4; firstTop = tall ? wordTop : H * .56
     words.style.fontSize = size + "px"; words.style.left = edge + "px"
     if (!tall) {   // in a low window the first words move up, clear of the dots
@@ -44,7 +52,7 @@
   function draw(t) {
     const move = ease(t, left + .15, opened + .15), zoom = Math.exp(mix(Math.log(near.zoom), Math.log(far.zoom), move))
     const along = Math.abs(near.zoom - far.zoom) < .001 ? move : (1 / zoom - 1 / near.zoom) / (1 / far.zoom - 1 / near.zoom)   // one even speed
-    desk.style.transform = `translate(${W / 2}px,${H / 2}px) scale(${zoom}) translate(${-mix(near.x, far.x, along)}px,${-mix(near.y, far.y, along)}px)`
+    desk.style.transform = `translate(${W / 2}px,${H / 2}px) scale(${zoom / sharp}) translate(${-mix(near.x, far.x, along) * sharp}px,${-mix(near.y, far.y, along) * sharp}px)`
 
     words.style.transform = `translateY(${mix(firstTop, wordTop, ease(t, left + .15, opened - .1))}px)`
     steps.forEach((step, index) => {
@@ -87,7 +95,7 @@
 
     // The pointer: to the icon, to the field, to the button
     const a = ease(t, left + .3, opened - .15), b = ease(t, opened + .2, pasted - .2), c = ease(t, download - .1, clicked - .3)
-    const x = mix(mix(mix(500 + linkWidth * selected, 862, a), 1040, b), 944, c), y = mix(mix(mix(90, 18, a), 94, b), 357, c)
+    const x = mix(mix(mix(500 + linkWidth * selected, 1008, a), 1040, b), 944, c), y = mix(mix(mix(90, 18, a), 94, b), 357, c)
     show(pointer, 1 - ease(t, clicked + .1, clicked + .3))
     pointer.style.transform = `translate(${x}px,${y}px) scale(${(.8 + .2 * move) * (1 - .14 * (bump(t, opened) + bump(t, clicked)))})`
   }
@@ -174,4 +182,5 @@
     if (!down && !["PageUp", "ArrowUp", " "].includes(event.key)) return
     event.preventDefault(); if (!event.repeat) turn(pages.scrollTop, down)
   })
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
 })()

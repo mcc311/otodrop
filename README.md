@@ -6,7 +6,7 @@ English | [繁體中文](README.zh-Hant.md)
 
 OtoDrop is a free Mac menu bar app that saves YouTube videos as MP3 or MP4. See the [website](https://otodrop.mcc311.me/) for pictures and a short guide.
 
-![OtoDrop showing a video preview, two downloads and the settings window](docs/screenshot.png)
+![A drawing of OtoDrop with a video preview and two downloads, next to the saved MP3](docs/pictures/readme.en.png)
 
 ## Install
 

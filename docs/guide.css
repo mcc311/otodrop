@@ -14,11 +14,11 @@ article a { color: var(--deep); }
 table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
 table :is(th, td) { padding: 11px 14px 11px 0; border-bottom: 1px solid #e6d5cd; text-align: left; vertical-align: top; }
 tbody th { font-weight: 400; color: var(--soft); white-space: nowrap; }
-pre { padding: 18px 20px; border-radius: 14px; background: var(--cream); font: 14.5px/1.55 ui-monospace, monospace; overflow-x: auto; }
-figure { margin: 30px 0 0; } figure img { display: block; width: min(100%, 440px); height: auto; margin-inline: auto; border-radius: 14px; border: 2px solid var(--ink); }
+pre { padding: 18px 20px; border-radius: 14px; background: var(--blush); font: 14.5px/1.55 ui-monospace, monospace; overflow-x: auto; }
+figure { margin: 30px 0 0; } figure img { display: block; width: min(100%, 520px); height: auto; margin-inline: auto; border-radius: 18px; }
 figcaption { margin-top: 12px; font-size: 14px; color: var(--soft); text-align: center; }
 article figure + p { margin-top: 28px; }
-.tall img { width: min(100%, 320px); }
+.tall img { width: min(100%, 400px); }
 article .rights { margin-top: 44px; font-size: 14px; color: var(--soft); }
-.get-app { background: var(--moon); } .get-app footer { color: var(--ink); } .get-app > div { max-width: 1120px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+.get-app { background: var(--whale); color: #fff; } .get-app footer { color: rgb(255 255 255 / .78); border-color: rgb(255 255 255 / .3); } .get-app footer nav { color: #fff; } .get-app > div { max-width: 1120px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
 .get-app h2 { font-size: clamp(24px, 3vw, 32px); } .get-app p { margin-top: 6px; } .get-app footer p { margin-top: 6px; }
