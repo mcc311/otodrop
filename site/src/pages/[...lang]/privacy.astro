@@ -14,7 +14,8 @@ export const getStaticPaths = () => policies.map(({ code }) => ({ params: { lang
 const text = textsIn(Astro.params.lang ?? "en"), file = text.code === "en" ? english : chinese
 // On GitHub the second line leads to the other language; here the menu does
 const html = (await file.compiledContent()).replace(/<p>(?:(?!<\/p>)[^])*href="PRIVACY[^]*?<\/p>\s*<p>/, '<p class="meta">')
-const t = { ...text, pageTitle: `${text.privacy} · OtoDrop` }
+const description = text.code === "en" ? "What OtoDrop stores on your Mac, what it connects to, and how to delete it." : "OtoDrop 會在你的 Mac 上存哪些資料、連到哪裡，以及怎麼刪除。"
+const t = { ...text, pageTitle: `${text.privacy} · OtoDrop`, description }
 ---
 <Base {t} languages={policies} kind="article">
 <div class="policy">
