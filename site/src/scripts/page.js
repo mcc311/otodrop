@@ -1,4 +1,4 @@
-import "../shared/stories.js"
+import "../shared/features.js"
 import "../shared/edges.js"
 
 // The MP3 and MP4 switch changes by itself until someone presses it
